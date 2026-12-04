@@ -1680,6 +1680,10 @@ export type Database = {
         Returns: boolean
       }
       check_email_in_roster: { Args: { _email: string }; Returns: boolean }
+      delete_incomplete_application: {
+        Args: { _application_id: string }
+        Returns: undefined
+      }
       engagement_by_member: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -40,7 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UserPlus, AlertTriangle, Mail, CalendarIcon, CircleDollarSign, Archive, RotateCcw, Info } from "lucide-react";
+import { UserPlus, AlertTriangle, Mail, CalendarIcon, CircleDollarSign, Archive, RotateCcw, Info, Trash2 } from "lucide-react";
 import { format, differenceInCalendarDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { applicationCompletionUpdates } from "@/lib/applicationCompletion";
+import { canDeleteApplication } from "@/lib/applicationDeletion";
 
 const PAYMENT_METHODS = [
   { label: "Cash", code: "cash" },
@@ -89,6 +90,7 @@ export default function NewMemberApplications() {
   const { toast } = useToast();
   const [filter, setFilter] = useState<"pending" | "incomplete" | "completed" | "all">("pending");
   const [archiveApp, setArchiveApp] = useState<any | null>(null);
+  const [deleteApp, setDeleteApp] = useState<any | null>(null);
   const [detailApp, setDetailApp] = useState<any | null>(null);
   const [promoteApp, setPromoteApp] = useState<any | null>(null);
   const [feeDialogApp, setFeeDialogApp] = useState<any | null>(null);
@@ -423,6 +425,7 @@ export default function NewMemberApplications() {
 
   const invalidateAfterArchive = () => {
     queryClient.invalidateQueries({ queryKey: ["new-member-applications"] });
+    queryClient.invalidateQueries({ queryKey: ["roster-incomplete-prospects"] });
     queryClient.invalidateQueries({ queryKey: ["members"] });
     queryClient.invalidateQueries({ queryKey: ["members-full"] });
     queryClient.invalidateQueries({ queryKey: ["application-roster-rows"] });
@@ -452,6 +455,30 @@ export default function NewMemberApplications() {
     },
     onError: (err: any) =>
       toast({ title: "Could not restore application", description: err.message, variant: "destructive" }),
+  });
+
+  const deleteApplication = useMutation({
+    mutationFn: async (app: any) => {
+      if (!canDeleteApplication(app)) {
+        throw new Error("Completed applications cannot be deleted");
+      }
+      const { error } = await supabase.rpc("delete_incomplete_application", {
+        _application_id: app.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidateAfterArchive();
+      toast({
+        title: "Application deleted",
+        description: "The application and its linked Prospect roster record were permanently removed.",
+      });
+      setDeleteApp(null);
+      setDetailApp(null);
+      setArchiveApp(null);
+    },
+    onError: (err: any) =>
+      toast({ title: "Could not delete application", description: err.message, variant: "destructive" }),
   });
 
 
@@ -986,6 +1013,18 @@ export default function NewMemberApplications() {
                       </Button>
                     )
                   )}
+
+                  {canDeleteApplication(detailApp) && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => setDeleteApp(detailApp)}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete Application
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1018,6 +1057,37 @@ export default function NewMemberApplications() {
               }}
             >
               {archiveApplication.isPending ? "Archiving..." : "Archive as Incomplete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Permanent deletion confirmation */}
+      <AlertDialog open={!!deleteApp} onOpenChange={(open) => !open && setDeleteApp(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete application permanently?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteApp && (
+                <>
+                  This permanently deletes <strong>{deleteApp.first_name} {deleteApp.last_name}</strong>,
+                  their application, and their linked Prospect roster record. Related chapter records are
+                  also removed. This action cannot be undone.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteApplication.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (deleteApp) deleteApplication.mutate(deleteApp);
+              }}
+            >
+              {deleteApplication.isPending ? "Deleting..." : "Delete Permanently"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
