@@ -9,6 +9,7 @@ import { EditableSection } from "@/components/member/EditableSection";
 import type { EditableFieldDef } from "@/components/member/EditableSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -811,8 +812,14 @@ export default function MemberHome() {
                 <AdminLink to="/membership-stats" icon={BarChart3} label="Membership Statistics" />
                 <AdminLink to="/member-engagement" icon={Activity} label="Member Engagement" />
               </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Archive</p>
+              <Collapsible defaultOpen={false} className="space-y-1">
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" className="group w-full justify-between px-1 min-h-[44px] text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <span>Archive</span>
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 group-data-[state=open]:rotate-90" />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-1">
                 <button
                   type="button"
                   onClick={() => exportProxyVoteResults().catch(() => {})}
@@ -825,7 +832,8 @@ export default function MemberHome() {
                 <AdminLink to="/survey-results" icon={ClipboardList} label={`2026 New Member Survey${surveyResponseCount > 0 ? ` (${surveyResponseCount})` : ""}`} />
                 <AdminLink to="/membership-badges" icon={BadgeCheck} label="2026 Membership Badges" />
                 <AdminLink to="/buddy-program" icon={Heart} label="Buddy Program (Retired)" />
-              </div>
+                </CollapsibleContent>
+              </Collapsible>
             </CardContent>
           </Card>
         )}
