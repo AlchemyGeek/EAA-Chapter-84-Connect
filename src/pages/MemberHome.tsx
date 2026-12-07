@@ -798,7 +798,6 @@ export default function MemberHome() {
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Chapter Operations</p>
                 <AdminLink to="/dues-payment" icon={CircleDollarSign} label={`Membership Dues${unexportedDuesCount > 0 ? ` (${unexportedDuesCount})` : ""}`} />
-                <AdminLink to="/membership-badges" icon={BadgeCheck} label="2026 Membership Badges" />
                 <AdminLink to="/volunteering-opportunities" icon={HandHelping} label="Chapter Volunteering" />
                 <AdminLink to="/newsletters-admin" icon={Newspaper} label="Newsletters" />
                 <AdminLink to="/email-lists" icon={Mail} label="Email List Builder" />
@@ -824,6 +823,7 @@ export default function MemberHome() {
                   <Download className="h-4 w-4 text-muted-foreground" />
                 </button>
                 <AdminLink to="/survey-results" icon={ClipboardList} label={`2026 New Member Survey${surveyResponseCount > 0 ? ` (${surveyResponseCount})` : ""}`} />
+                <AdminLink to="/membership-badges" icon={BadgeCheck} label="2026 Membership Badges" />
                 <AdminLink to="/buddy-program" icon={Heart} label="Buddy Program (Retired)" />
               </div>
             </CardContent>
