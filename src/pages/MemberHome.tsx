@@ -814,9 +814,12 @@ export default function MemberHome() {
               </div>
               <Collapsible defaultOpen={false} className="space-y-1">
                 <CollapsibleTrigger asChild>
-                  <Button variant="ghost" className="group w-full justify-between px-1 min-h-[44px] text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    <span>Archive</span>
-                    <ChevronRight aria-hidden="true" className="h-4 w-4 group-data-[state=open]:rotate-90" />
+                  <Button variant="outline" className="group w-full justify-between border-[0.5px] bg-muted/50 px-[11px] min-h-[44px] text-sm font-semibold text-foreground hover:bg-muted hover:text-foreground">
+                    <span className="flex items-center gap-2.5">
+                      <Archive aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
+                      Archive
+                    </span>
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted-foreground group-data-[state=open]:rotate-90" />
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1">
