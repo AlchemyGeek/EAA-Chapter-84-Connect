@@ -28,6 +28,7 @@ import { ReplyList } from "@/components/hangar-talk/ReplyList";
 import { ReplyComposer } from "@/components/hangar-talk/ReplyComposer";
 import { SubscribeToggle } from "@/components/hangar-talk/SubscribeToggle";
 import { authorDisplayName, timeAgo } from "@/lib/hangarTalk/types";
+import { LinkifiedText } from "@/components/LinkifiedText";
 
 export default function HangarTalkPost() {
   useTrackEngagement("page_view:hangar_talk");
@@ -104,7 +105,9 @@ export default function HangarTalkPost() {
         <p className="text-sm text-muted-foreground">
           {authorDisplayName(post.author)} · {timeAgo(post.created_at)}
         </p>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed">{post.body}</p>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed">
+          <LinkifiedText text={post.body} />
+        </p>
         {post.tag_ids.length > 0 && <PostTagChips tagIds={post.tag_ids} />}
         {post.images.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">

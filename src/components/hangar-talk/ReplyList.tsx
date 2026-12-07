@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Pencil, Trash2, X, Check } from "lucide-react";
 import { useDeleteReply, useUpdateReply } from "@/lib/hangarTalk/api";
 import { toast } from "sonner";
+import { LinkifiedText } from "@/components/LinkifiedText";
 
 export function ReplyList({
   replies,
@@ -139,7 +140,9 @@ export function ReplyList({
                 </div>
               </div>
             ) : (
-              <p className="text-sm whitespace-pre-wrap">{r.body}</p>
+              <p className="text-sm whitespace-pre-wrap">
+                <LinkifiedText text={r.body} />
+              </p>
             )}
             {!isEditing && r.image_signed_url && (
               <a href={r.image_signed_url} target="_blank" rel="noreferrer">
