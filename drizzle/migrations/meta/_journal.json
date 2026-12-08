@@ -57,6 +57,20 @@
       "when": 1796347121929,
       "tag": "0007_delete_incomplete_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796769127556,
+      "tag": "0008_add_historical_membership_statistics",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796769187242,
+      "tag": "0009_freeze_statistics_at_december_rollover",
+      "breakpoints": true
     }
   ]
 }

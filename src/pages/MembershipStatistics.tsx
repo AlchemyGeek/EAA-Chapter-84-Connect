@@ -5,10 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line } from "recharts";
 import { Users, UserCheck, UserX, UserPlus, AlertTriangle, ChevronDown, RefreshCw, Info } from "lucide-react";
+import { availableMembershipStatisticsYears, lastVisibleStatisticsMonthIndex, membershipStatisticsMonthIndex, membershipStatisticsYearAt } from "@/lib/membershipStatisticsYears";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
 
 function parseUdf1PaymentDate(udf1: string | null): Date | null {
   if (!udf1) return null;
@@ -49,12 +51,33 @@ const inactiveChartConfig = {
   },
 };
 
-export default function MembershipStatistics() {
-  const currentYear = new Date().getFullYear();
+type StatisticsMember = {
+  first_name: string | null;
+  last_name: string | null;
+  current_standing: string | null;
+  expiration_date: string | null;
+  date_added: string | null;
+  created_at: string | null;
+  udf1_text: string | null;
+  member_type: string | null;
+};
 
-  const { data: members = [], isLoading } = useQuery({
-    queryKey: ["membership-stats-members"],
+export default function MembershipStatistics() {
+  const now = new Date();
+  const currentStatisticsYear = membershipStatisticsYearAt(now);
+  const years = availableMembershipStatisticsYears(now);
+  const [selectedYear, setSelectedYear] = useState(currentStatisticsYear);
+  const isHistoricalYear = selectedYear < currentStatisticsYear;
+
+  const { data: members = [], isLoading } = useQuery<StatisticsMember[]>({
+    queryKey: ["membership-stats-members", selectedYear],
     queryFn: async () => {
+      if (isHistoricalYear) {
+        const { data, error } = await supabase.rpc("membership_statistics_snapshot", { _year: selectedYear });
+        if (error) throw error;
+        return data ?? [];
+      }
+
       const { data, error } = await supabase
         .from("roster_members")
         .select("first_name, last_name, current_standing, expiration_date, date_added, created_at, udf1_text, member_type");
@@ -64,11 +87,18 @@ export default function MembershipStatistics() {
   });
 
   const { data: lastImport } = useQuery({
-    queryKey: ["membership-stats-last-import"],
+    queryKey: ["membership-stats-last-import", selectedYear],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("roster_imports")
         .select("imported_at")
+        .eq("status", "completed");
+      if (isHistoricalYear) {
+        query = query
+          .gte("imported_at", `${selectedYear}-01-01T00:00:00Z`)
+          .lt("imported_at", `${selectedYear}-12-01T00:00:00Z`);
+      }
+      const { data, error } = await query
         .order("imported_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -86,7 +116,7 @@ export default function MembershipStatistics() {
     },
   });
 
-  const currentMonth = new Date().getMonth();
+  const lastVisibleMonthIndex = lastVisibleStatisticsMonthIndex(selectedYear, now);
 
   // Members added inside the app (e.g. approved applicants) have no date_added
   // until the next roster import, so fall back to when the record was created.
@@ -102,7 +132,7 @@ export default function MembershipStatistics() {
   const goodStanding = members.filter((m) => {
     if (m.current_standing !== "Active") return false;
     if (!m.expiration_date) return false;
-    return new Date(m.expiration_date).getFullYear() > currentYear;
+    return new Date(m.expiration_date).getFullYear() > selectedYear;
   }).length;
 
   // Prospects were not members last year — excluded from renewal/retention stats
@@ -117,7 +147,7 @@ export default function MembershipStatistics() {
   const yetToRenew = members.filter((m) => {
     if (isProspect(m)) return false;
     if (!m.expiration_date) return false;
-    return new Date(m.expiration_date).getFullYear() === currentYear;
+    return new Date(m.expiration_date).getFullYear() === selectedYear;
   }).length;
 
   // Prospects who never paid dues were never members — excluded from new member stats
@@ -125,20 +155,20 @@ export default function MembershipStatistics() {
     if (isProspect(m)) return false;
     if (isInactive(m)) return false;
     const d = joinedDate(m);
-    return !!d && d.getFullYear() === currentYear;
+    return !!d && membershipStatisticsYearAt(d) === selectedYear;
   }).length;
 
   const inactive = members.filter((m) => isInactive(m)).length;
 
   // Last year base: members who were valid at the START of the current year —
-  // expiration in currentYear or beyond, joined before currentYear — regardless of
+  // expiration in selectedYear or beyond, joined before selectedYear — regardless of
   // current standing. Lapsed members (now Inactive) must still count in the base.
   const lastYearBase = members.filter((m) => {
     if (isProspect(m)) return false;
     if (!m.expiration_date) return false;
-    if (new Date(m.expiration_date).getFullYear() < currentYear) return false;
+    if (new Date(m.expiration_date).getFullYear() < selectedYear) return false;
     const joined = joinedDate(m);
-    if (joined && joined.getFullYear() === currentYear) return false;
+    if (joined && membershipStatisticsYearAt(joined) === selectedYear) return false;
     return true;
   }).length;
 
@@ -146,9 +176,9 @@ export default function MembershipStatistics() {
   const retained = members.filter((m) => {
     if (isProspect(m)) return false;
     if (!m.expiration_date) return false;
-    if (new Date(m.expiration_date).getFullYear() <= currentYear) return false;
+    if (new Date(m.expiration_date).getFullYear() <= selectedYear) return false;
     const joined = joinedDate(m);
-    if (joined && joined.getFullYear() === currentYear) return false;
+    if (joined && membershipStatisticsYearAt(joined) === selectedYear) return false;
     return true;
   }).length;
 
@@ -158,8 +188,8 @@ export default function MembershipStatistics() {
   const monthCounts = new Array(12).fill(0);
   members.forEach((m) => {
     const date = parseUdf1PaymentDate(m.udf1_text);
-    if (date && date.getFullYear() === currentYear) {
-      monthCounts[date.getMonth()]++;
+    if (date && membershipStatisticsYearAt(date) === selectedYear) {
+      monthCounts[membershipStatisticsMonthIndex(date)]++;
     }
   });
 
@@ -169,19 +199,19 @@ export default function MembershipStatistics() {
   const baseGoodStanding = members.filter((m) => {
     if (m.current_standing !== "Active") return false;
     if (!m.expiration_date) return false;
-    if (new Date(m.expiration_date).getFullYear() <= currentYear) return false;
+    if (new Date(m.expiration_date).getFullYear() <= selectedYear) return false;
     // Exclude those who renewed this year (they'll be added month by month)
     const payDate = parseUdf1PaymentDate(m.udf1_text);
-    return !(payDate && payDate.getFullYear() === currentYear);
+    return !(payDate && membershipStatisticsYearAt(payDate) === selectedYear);
   }).length;
 
   const standingData = MONTHS.map((month, i) => {
-    if (i > currentMonth) return { month, total: null };
+    if (i > lastVisibleMonthIndex) return { month, total: null };
     const cumulative = baseGoodStanding + monthCounts.slice(0, i + 1).reduce((a, b) => a + b, 0);
     return { month, total: cumulative };
   });
 
-  const chartData = MONTHS.map((month, i) => ({ month, renewed: i > currentMonth ? null : monthCounts[i] }));
+  const chartData = MONTHS.map((month, i) => ({ month, renewed: i > lastVisibleMonthIndex ? null : monthCounts[i] }));
 
   // New members by month
   const newMemberMonthCounts = new Array(12).fill(0);
@@ -189,11 +219,11 @@ export default function MembershipStatistics() {
     if (isProspect(m)) return;
     if (isInactive(m)) return;
     const d = joinedDate(m);
-    if (d && d.getFullYear() === currentYear) {
-      newMemberMonthCounts[d.getMonth()]++;
+    if (d && membershipStatisticsYearAt(d) === selectedYear) {
+      newMemberMonthCounts[membershipStatisticsMonthIndex(d)]++;
     }
   });
-  const newMembersData = MONTHS.map((month, i) => ({ month, newMembers: i > currentMonth ? null : newMemberMonthCounts[i] }));
+  const newMembersData = MONTHS.map((month, i) => ({ month, newMembers: i > lastVisibleMonthIndex ? null : newMemberMonthCounts[i] }));
 
   // Inactive members over time from snapshot data
   // Group by month, take the latest import per month
@@ -201,16 +231,16 @@ export default function MembershipStatistics() {
     const monthMap = new Map<string, { inactive: number }>();
     inactiveByImport.forEach((row) => {
       const d = new Date(row.imported_at);
-      const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}`;
+      const key = `${membershipStatisticsYearAt(d)}-${membershipStatisticsMonthIndex(d)}`;
       // Latest import per month wins (data is ordered by imported_at)
       monthMap.set(key, { inactive: Number(row.inactive_count) });
     });
     let lastKnown: number | null = null;
     return MONTHS.map((month, i) => {
-      const key = `${currentYear}-${String(i).padStart(2, "0")}`;
+      const key = `${selectedYear}-${i}`;
       const entry = monthMap.get(key);
       if (entry) lastKnown = entry.inactive;
-      if (i > currentMonth) return { month, inactive: null };
+      if (i > lastVisibleMonthIndex) return { month, inactive: null };
       return { month, inactive: entry ? entry.inactive : lastKnown };
     });
   })();
@@ -226,15 +256,35 @@ export default function MembershipStatistics() {
   const kpis = [
     { label: "Good Standing", value: goodStanding, icon: UserCheck, color: "text-green-600" },
     { label: "Yet to Renew", value: yetToRenew, icon: Users, color: "text-amber-600" },
-    { label: "New This Year", value: newThisYear, icon: UserPlus, color: "text-blue-600" },
+    { label: `New in ${selectedYear}`, value: newThisYear, icon: UserPlus, color: "text-blue-600" },
     { label: "Inactive", value: inactive, icon: UserX, color: "text-destructive" },
     { label: "Retention", value: `${retentionRate}%`, icon: RefreshCw, color: "text-primary" },
   ];
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-baseline justify-between flex-wrap gap-2">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-2xl font-bold tracking-tight">Membership Statistics</h1>
+        <div className="flex items-center gap-2">
+          <label htmlFor="membership-statistics-year" className="text-sm font-medium">Membership year</label>
+          <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
+            <SelectTrigger id="membership-statistics-year" className="w-[110px] h-11" aria-label="Membership year">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {years.map((year) => (
+                <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="flex items-center justify-between flex-wrap gap-2 -mt-3">
+        <p className="text-sm text-muted-foreground">
+          {isHistoricalYear
+            ? `Frozen at the final import before December 1, ${selectedYear}.`
+            : `The ${selectedYear} statistics year opened December 1, ${selectedYear - 1}.`}
+        </p>
         {lastImport?.imported_at && (
           <span className="text-xs text-muted-foreground">
             Last import: {new Date(lastImport.imported_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
@@ -268,11 +318,11 @@ export default function MembershipStatistics() {
             <p className="font-semibold">Retention Rate: {retentionRate}%</p>
             <p className="text-muted-foreground">
               Of <span className="font-medium text-foreground">{lastYearBase}</span> members from last year,{" "}
-              <span className="font-medium text-foreground">{retained}</span> have renewed beyond {currentYear}.
+              <span className="font-medium text-foreground">{retained}</span> have renewed beyond {selectedYear}.
             </p>
             <div className="border-t pt-2 text-muted-foreground text-xs space-y-1">
-              <p><strong>Last year's base:</strong> Members whose expiration falls in {currentYear} or beyond and who joined before {currentYear}, regardless of current standing — members who let their membership lapse still count. Prospects and members added in {currentYear} are excluded.</p>
-              <p><strong>Retained:</strong> Members from that base whose expiration extends beyond {currentYear}.</p>
+              <p><strong>Last year's base:</strong> Members whose expiration falls in {selectedYear} or beyond and who joined before {selectedYear}, regardless of current standing — members who let their membership lapse still count. Prospects and members added in {selectedYear} are excluded.</p>
+              <p><strong>Retained:</strong> Members from that base whose expiration extends beyond {selectedYear}.</p>
               <p><strong>Formula:</strong> Retained ÷ Last Year Base × 100</p>
             </div>
           </PopoverContent>
@@ -283,7 +333,7 @@ export default function MembershipStatistics() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">
-            Members Renewed by Month — {currentYear}
+            Members Renewed by Month — {selectedYear}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -303,7 +353,7 @@ export default function MembershipStatistics() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">
-            Members in Good Standing Over Time — {currentYear}
+            Members in Good Standing Over Time — {selectedYear}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -323,7 +373,7 @@ export default function MembershipStatistics() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">
-            New Members by Month — {currentYear}
+            New Members by Month — {selectedYear}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -343,7 +393,7 @@ export default function MembershipStatistics() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">
-            Inactive Members Over Time — {currentYear}
+            Inactive Members Over Time — {selectedYear}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -360,23 +410,25 @@ export default function MembershipStatistics() {
       </Card>
 
       {/* Flagged Payment Entries */}
-      <FlaggedPaymentEntries members={members} />
+      <FlaggedPaymentEntries
+        members={members}
+        asOfDate={isHistoricalYear && lastImport?.imported_at ? new Date(lastImport.imported_at) : now}
+      />
     </div>
   );
 }
 
 type MemberRow = { first_name: string | null; last_name: string | null; udf1_text: string | null; current_standing: string | null; expiration_date: string | null };
 
-function FlaggedPaymentEntries({ members }: { members: MemberRow[] }) {
+function FlaggedPaymentEntries({ members, asOfDate }: { members: MemberRow[]; asOfDate: Date }) {
   const [open, setOpen] = useState(false);
-  const today = new Date();
 
   const flagged: { name: string; entry: string; reason: string }[] = [];
 
   members.forEach((m) => {
     // Skip inactive members
     if (m.current_standing !== "Active") return;
-    if (m.expiration_date && new Date(m.expiration_date) < new Date()) return;
+    if (m.expiration_date && new Date(m.expiration_date) < asOfDate) return;
 
     const raw = m.udf1_text;
     if (!raw || !raw.trim()) return;
@@ -386,7 +438,7 @@ function FlaggedPaymentEntries({ members }: { members: MemberRow[] }) {
 
     if (!parsed) {
       flagged.push({ name, entry: raw, reason: "Malformed date — could not parse" });
-    } else if (parsed > today) {
+    } else if (parsed > asOfDate) {
       flagged.push({ name, entry: raw, reason: "Date is in the future" });
     }
   });

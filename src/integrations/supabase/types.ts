@@ -1825,6 +1825,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      membership_statistics_snapshot: {
+        Args: { _year: number }
+        Returns: {
+          created_at: string
+          current_standing: string
+          date_added: string
+          expiration_date: string
+          first_name: string
+          last_name: string
+          member_type: string
+          snapshot_imported_at: string
+          udf1_text: string
+        }[]
+      }
       officer_email_audience: {
         Args: { _audience: string }
         Returns: {
