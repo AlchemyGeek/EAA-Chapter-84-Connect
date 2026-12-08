@@ -15,14 +15,22 @@ export function availableMembershipStatisticsYears(now = new Date()): number[] {
   );
 }
 
-/** Monthly charts run December through November within a statistics year. */
+/** Statistics cover one calendar year: January through December. */
 export function membershipStatisticsMonthIndex(date: Date): number {
-  return date.getMonth() === 11 ? 0 : date.getMonth() + 1;
+  return date.getMonth();
+}
+
+export function isDateInStatisticsYear(date: Date, selectedYear: number): boolean {
+  return date.getFullYear() === selectedYear;
+}
+
+export function hasStatisticsYearStarted(selectedYear: number, now = new Date()): boolean {
+  return selectedYear <= now.getFullYear();
 }
 
 export function lastVisibleStatisticsMonthIndex(selectedYear: number, now = new Date()): number {
-  const currentYear = membershipStatisticsYearAt(now);
-  if (selectedYear < currentYear) return 11;
+  if (!hasStatisticsYearStarted(selectedYear, now)) return -1;
+  if (selectedYear < now.getFullYear()) return 11;
   return membershipStatisticsMonthIndex(now);
 }
 

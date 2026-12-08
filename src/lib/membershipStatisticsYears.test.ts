@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   availableMembershipStatisticsYears,
+  hasStatisticsYearStarted,
+  isDateInStatisticsYear,
   isHistoricalStatisticsYear,
   lastVisibleStatisticsMonthIndex,
   membershipStatisticsMonthIndex,
@@ -24,26 +26,28 @@ describe("membership statistics years", () => {
     expect(availableMembershipStatisticsYears(new Date(2027, 11, 1))).toEqual([2028, 2027, 2026]);
   });
 
-  it("assigns December activity to the newly opened year", () => {
-    expect(membershipStatisticsYearAt(new Date(2026, 11, 15))).toBe(2027);
-    expect(membershipStatisticsYearAt(new Date(2027, 0, 15))).toBe(2027);
-    expect(membershipStatisticsYearAt(new Date(2027, 10, 30))).toBe(2027);
+  it("keeps December renewals and applications in their calendar year", () => {
+    const december = new Date(2026, 11, 15);
+    expect(isDateInStatisticsYear(december, 2026)).toBe(true);
+    expect(isDateInStatisticsYear(december, 2027)).toBe(false);
   });
 
-  it("orders monthly charts from December through November", () => {
-    expect(membershipStatisticsMonthIndex(new Date(2026, 11, 8))).toBe(0);
-    expect(membershipStatisticsMonthIndex(new Date(2027, 0, 15))).toBe(1);
-    expect(membershipStatisticsMonthIndex(new Date(2027, 10, 15))).toBe(11);
+  it("orders monthly charts from January through December", () => {
+    expect(membershipStatisticsMonthIndex(new Date(2027, 0, 15))).toBe(0);
+    expect(membershipStatisticsMonthIndex(new Date(2027, 1, 15))).toBe(1);
+    expect(membershipStatisticsMonthIndex(new Date(2027, 11, 15))).toBe(11);
   });
 
-  it("shows December when a new year opens and all months for prior years", () => {
-    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2026, 11, 8))).toBe(0);
+  it("does not chart the upcoming year before January 1", () => {
+    expect(hasStatisticsYearStarted(2027, new Date(2026, 11, 31))).toBe(false);
+    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2026, 11, 8))).toBe(-1);
     expect(lastVisibleStatisticsMonthIndex(2026, new Date(2026, 11, 8))).toBe(11);
   });
 
-  it("advances the visible month after the current calendar year begins", () => {
-    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 0, 15))).toBe(1);
-    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 6, 15))).toBe(7);
+  it("starts counting the new year on January 1", () => {
+    expect(hasStatisticsYearStarted(2027, new Date(2027, 0, 1))).toBe(true);
+    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 0, 15))).toBe(0);
+    expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 6, 15))).toBe(6);
   });
 
   it("keeps the prior year live through December 31", () => {
