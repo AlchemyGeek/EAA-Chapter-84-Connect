@@ -6,3 +6,4 @@
 - [x] Qualification tags: match edit-form font size, allow multi-select in directory search.
 - [x] Directory qualification filter reads as a filter: labeled panel, selected count, "X of Y members".
 - [x] Add Membership Statistics years with December 1 rollover and frozen historical snapshots.
+- [x] Keep the prior statistics year live through December 31 and freeze it January 1.

@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line } from "recharts";
 import { Users, UserCheck, UserX, UserPlus, AlertTriangle, ChevronDown, RefreshCw, Info } from "lucide-react";
-import { availableMembershipStatisticsYears, lastVisibleStatisticsMonthIndex, membershipStatisticsMonthIndex, membershipStatisticsYearAt } from "@/lib/membershipStatisticsYears";
+import { availableMembershipStatisticsYears, isHistoricalStatisticsYear, lastVisibleStatisticsMonthIndex, membershipStatisticsMonthIndex, membershipStatisticsYearAt } from "@/lib/membershipStatisticsYears";
 
 const MONTHS = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
 
@@ -67,7 +67,7 @@ export default function MembershipStatistics() {
   const currentStatisticsYear = membershipStatisticsYearAt(now);
   const years = availableMembershipStatisticsYears(now);
   const [selectedYear, setSelectedYear] = useState(currentStatisticsYear);
-  const isHistoricalYear = selectedYear < currentStatisticsYear;
+  const isHistoricalYear = isHistoricalStatisticsYear(selectedYear, now);
 
   const { data: members = [], isLoading } = useQuery<StatisticsMember[]>({
     queryKey: ["membership-stats-members", selectedYear],
@@ -96,7 +96,7 @@ export default function MembershipStatistics() {
       if (isHistoricalYear) {
         query = query
           .gte("imported_at", `${selectedYear}-01-01T00:00:00Z`)
-          .lt("imported_at", `${selectedYear}-12-01T00:00:00Z`);
+          .lt("imported_at", `${selectedYear + 1}-01-01T00:00:00Z`);
       }
       const { data, error } = await query
         .order("imported_at", { ascending: false })
@@ -282,8 +282,10 @@ export default function MembershipStatistics() {
       <div className="flex items-center justify-between flex-wrap gap-2 -mt-3">
         <p className="text-sm text-muted-foreground">
           {isHistoricalYear
-            ? `Frozen at the final import before December 1, ${selectedYear}.`
-            : `The ${selectedYear} statistics year opened December 1, ${selectedYear - 1}.`}
+            ? `Frozen at the final roster import of ${selectedYear}.`
+            : selectedYear < currentStatisticsYear
+              ? `The ${selectedYear} statistics remain live through December 31, ${selectedYear}.`
+              : `The ${selectedYear} statistics year opened December 1, ${selectedYear - 1}.`}
         </p>
         {lastImport?.imported_at && (
           <span className="text-xs text-muted-foreground">

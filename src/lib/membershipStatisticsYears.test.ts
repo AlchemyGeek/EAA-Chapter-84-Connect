@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   availableMembershipStatisticsYears,
+  isHistoricalStatisticsYear,
   lastVisibleStatisticsMonthIndex,
   membershipStatisticsMonthIndex,
   membershipStatisticsYearAt,
@@ -43,5 +44,15 @@ describe("membership statistics years", () => {
   it("advances the visible month after the current calendar year begins", () => {
     expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 0, 15))).toBe(1);
     expect(lastVisibleStatisticsMonthIndex(2027, new Date(2027, 6, 15))).toBe(7);
+  });
+
+  it("keeps the prior year live through December 31", () => {
+    expect(isHistoricalStatisticsYear(2026, new Date(2026, 11, 1))).toBe(false);
+    expect(isHistoricalStatisticsYear(2026, new Date(2026, 11, 31))).toBe(false);
+  });
+
+  it("freezes the prior year on January 1", () => {
+    expect(isHistoricalStatisticsYear(2026, new Date(2027, 0, 1))).toBe(true);
+    expect(isHistoricalStatisticsYear(2027, new Date(2027, 0, 1))).toBe(false);
   });
 });

@@ -71,6 +71,13 @@
       "when": 1796769187242,
       "tag": "0009_freeze_statistics_at_december_rollover",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796769407723,
+      "tag": "0010_freeze_prior_statistics_after_december",
+      "breakpoints": true
     }
   ]
 }

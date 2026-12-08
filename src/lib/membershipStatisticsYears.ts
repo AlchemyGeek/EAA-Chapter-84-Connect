@@ -25,3 +25,8 @@ export function lastVisibleStatisticsMonthIndex(selectedYear: number, now = new 
   if (selectedYear < currentYear) return 11;
   return membershipStatisticsMonthIndex(now);
 }
+
+/** The prior year remains live through December and freezes on January 1. */
+export function isHistoricalStatisticsYear(selectedYear: number, now = new Date()): boolean {
+  return selectedYear < now.getFullYear();
+}
