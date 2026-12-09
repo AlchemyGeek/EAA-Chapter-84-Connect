@@ -411,6 +411,7 @@ export type Database = {
           old_expiration_date: string | null
           old_standing: string | null
           payment_date: string
+          previous_payment_note: string | null
           recorded_by: string | null
           recorded_by_name: string | null
         }
@@ -427,6 +428,7 @@ export type Database = {
           old_expiration_date?: string | null
           old_standing?: string | null
           payment_date?: string
+          previous_payment_note?: string | null
           recorded_by?: string | null
           recorded_by_name?: string | null
         }
@@ -442,6 +444,7 @@ export type Database = {
           old_expiration_date?: string | null
           old_standing?: string | null
           payment_date?: string
+          previous_payment_note?: string | null
           recorded_by?: string | null
           recorded_by_name?: string | null
         }
@@ -1430,6 +1433,31 @@ export type Database = {
         }
         Relationships: []
       }
+      roster_sync_checkpoints: {
+        Row: {
+          id: string
+          payments_marked: number
+          synced_at: string
+          synced_by: string | null
+          synced_by_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          payments_marked?: number
+          synced_at?: string
+          synced_by?: string | null
+          synced_by_name?: string | null
+        }
+        Update: {
+          id?: string
+          payments_marked?: number
+          synced_at?: string
+          synced_by?: string | null
+          synced_by_name?: string | null
+        }
+        Relationships: []
+      }
       site_links: {
         Row: {
           created_at: string
@@ -1684,6 +1712,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: undefined
       }
+      dues_payment_note: {
+        Args: { _amount: number; _method_code: string; _payment_date: string }
+        Returns: string
+      }
       engagement_by_member: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1795,6 +1827,10 @@ export type Database = {
       is_classified_author: { Args: { _key_id: number }; Returns: boolean }
       is_officer: { Args: { _user_email: string }; Returns: boolean }
       is_roster_self: { Args: { _key_id: number }; Returns: boolean }
+      mark_roster_data_synced: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       member_update_own_record: {
         Args: {
           _address_private?: boolean
@@ -1838,6 +1874,10 @@ export type Database = {
           snapshot_imported_at: string
           udf1_text: string
         }[]
+      }
+      move_member_chapter_records: {
+        Args: { _new_key_id: number; _old_key_id: number }
+        Returns: number
       }
       officer_email_audience: {
         Args: { _audience: string }

@@ -425,37 +425,18 @@ Deno.serve(async (req) => {
     const changeRecords: any[] = [];
 
 
-    // Tables that reference roster_members.key_id — used to remap FKs when a
-    // local Prospect is reconciled to an EAA-assigned key_id.
-    const KEY_ID_TABLES: { table: string; col: string }[] = [
-      { table: "badge_deliveries", col: "key_id" },
-      { table: "buddy_volunteers", col: "key_id" },
-      { table: "buddy_assignments", col: "volunteer_key_id" },
-      { table: "chapter_leadership", col: "key_id" },
-      { table: "classifieds", col: "author_key_id" },
-      { table: "dues_payments", col: "key_id" },
-      { table: "hangar_talk_member_tags", col: "key_id" },
-      { table: "hangar_talk_posts", col: "author_key_id" },
-      { table: "hangar_talk_replies", col: "author_key_id" },
-      { table: "hangar_talk_subscriptions", col: "key_id" },
-      { table: "member_chapter_data", col: "key_id" },
-      { table: "member_engagement_events", col: "key_id" },
-      { table: "member_images", col: "key_id" },
-      { table: "new_member_applications", col: "roster_key_id" },
-      { table: "proxy_votes_2026", col: "key_id" },
-      { table: "volunteering_applications", col: "key_id" },
-      { table: "volunteering_opportunity_contacts", col: "key_id" },
-    ];
-
-    const remapChildFks = async (oldKeyId: number, newKeyId: number) => {
-      for (const { table, col } of KEY_ID_TABLES) {
-        const { error } = await adminClient
-          .from(table)
-          .update({ [col]: newKeyId })
-          .eq(col, oldKeyId);
-        if (error) {
-          throw new Error(`Member history could not be moved in ${table}: ${error.message}`);
-        }
+    // A local Prospect reconciled to an EAA-assigned key_id: the database finds
+    // every live chapter record for the member, moves it and removes the old
+    // roster row in one all-or-nothing step. Historical snapshots keep their IDs.
+    const moveMemberRecords = async (oldKeyId: number, newKeyId: number) => {
+      const { error } = await adminClient.rpc("move_member_chapter_records", {
+        _old_key_id: oldKeyId,
+        _new_key_id: newKeyId,
+      });
+      if (error) {
+        // Nothing moved; drop the new empty record so the member is not duplicated.
+        await adminClient.from("roster_members").delete().eq("key_id", newKeyId);
+        throw new Error(`Member history could not be moved to the new roster number: ${error.message}`);
       }
     };
 
@@ -530,9 +511,7 @@ Deno.serve(async (req) => {
           last_import_id: importId,
         });
         if (insertError) throw insertError;
-        await remapChildFks(existing.key_id, incoming.key_id);
-        const { error: deleteError } = await adminClient.from("roster_members").delete().eq("key_id", existing.key_id);
-        if (deleteError) throw deleteError;
+        await moveMemberRecords(existing.key_id, incoming.key_id);
         reconciledOldKeyIds.add(existing.key_id);
 
         modifiedCount++;

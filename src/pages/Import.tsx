@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Upload, FileUp, CheckCircle, AlertTriangle, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { diffCurrentVsSnapshots } from "@/lib/diffMembers";
+import { hasUnsyncedRosterChanges } from "@/lib/rosterSync";
+import { useLastRosterSync } from "@/hooks/useLastRosterSync";
 
 const CONFIRM_PHRASE = "overwrite local changes";
 
@@ -75,26 +77,22 @@ export default function Import() {
     enabled: !!lastImport?.id,
   });
 
-  const dataReady = !membersLoading && !snapshotsLoading;
+  const { data: lastSync, isLoading: syncLoading } = useLastRosterSync();
+  const dataReady = !membersLoading && !snapshotsLoading && !syncLoading;
 
   const localChanges = useMemo(() => {
     if (snapshots.length === 0 || members.length === 0) return [];
     return diffCurrentVsSnapshots(members, snapshots);
   }, [members, snapshots]);
 
-  const lastSyncedAt = localStorage.getItem("lastExportSyncAt");
-  const hasUnsyncedChanges = useMemo(() => {
-    if (localChanges.length === 0) return false;
-    if (!lastSyncedAt) return true;
-    const syncDate = new Date(lastSyncedAt);
-    const changedKeyIds = new Set(localChanges.map(c => c.key_id));
-    return members
-      .filter(m => changedKeyIds.has(m.key_id))
-      .some(m => new Date(m.updated_at) > syncDate);
-  }, [localChanges, lastSyncedAt, members]);
+  const lastSyncedAt = lastSync?.synced_at ?? null;
+  const hasUnsyncedChanges = useMemo(
+    () => hasUnsyncedRosterChanges(localChanges.map((c) => c.key_id), members, lastSyncedAt),
+    [localChanges, lastSyncedAt, members],
+  );
 
   const confirmMatches = confirmText.trim().toLowerCase() === CONFIRM_PHRASE;
-  const canPreview = file && !previewing && !importing && (!hasUnsyncedChanges || confirmMatches);
+  const canPreview = file && dataReady && !previewing && !importing && (!hasUnsyncedChanges || confirmMatches);
   const canApply = preview && !importing;
 
   const callImport = async (dryRun: boolean) => {

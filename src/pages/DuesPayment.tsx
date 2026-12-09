@@ -256,8 +256,6 @@ export default function DuesPayment() {
       const amountNum = parseFloat(amount);
       if (isNaN(amountNum) || amountNum <= 0) throw new Error("Invalid amount");
 
-      const payDateStr = format(paymentDate, "MM/dd/yyyy");
-      const udf1Value = `${payDateStr} $${amountNum}/${methodObj.code}`;
       const newExpStr = format(newExpiration, "yyyy-MM-dd");
 
       // 1. Insert payment record
@@ -281,9 +279,9 @@ export default function DuesPayment() {
         } as any);
       if (payErr) throw payErr;
 
-      // 2. Update member: UDF1, expiration_date, current_standing
+      // 2. Update member: expiration_date, current_standing. The roster payment
+      // note (UDF1) is kept in step by the database whenever a payment changes.
       const updates: Record<string, any> = {
-        udf1_text: udf1Value,
         expiration_date: newExpStr,
       };
       if (isInactive) {
@@ -306,6 +304,7 @@ export default function DuesPayment() {
       setPaymentDate(new Date());
       queryClient.invalidateQueries({ queryKey: ["dues-payments"] });
       queryClient.invalidateQueries({ queryKey: ["dues-members-search"] });
+      queryClient.invalidateQueries({ queryKey: ["membership-stats-members"] });
     },
     onError: (err: any) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -351,6 +350,8 @@ export default function DuesPayment() {
       toast({ title: "Payment updated" });
       setEditingPayment(null);
       queryClient.invalidateQueries({ queryKey: ["dues-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["dues-members-search"] });
+      queryClient.invalidateQueries({ queryKey: ["membership-stats-members"] });
     },
     onError: (err: any) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -370,6 +371,8 @@ export default function DuesPayment() {
       toast({ title: "Payment deleted" });
       setDeletingPayment(null);
       queryClient.invalidateQueries({ queryKey: ["dues-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["dues-members-search"] });
+      queryClient.invalidateQueries({ queryKey: ["membership-stats-members"] });
     },
     onError: (err: any) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });

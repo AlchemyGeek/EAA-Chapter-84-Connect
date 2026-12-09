@@ -12,15 +12,15 @@ import { toast } from "@/hooks/use-toast";
 import GroupedDiffView from "@/components/diff/GroupedDiffView";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
+import { LAST_ROSTER_SYNC_KEY, useLastRosterSync } from "@/hooks/useLastRosterSync";
 
 
 export default function Export() {
   const { user, loading: authLoading, isOfficerOrAbove } = useAuth();
   const queryClient = useQueryClient();
   const [syncing, setSyncing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(
-    () => localStorage.getItem("lastExportSyncAt")
-  );
+  const { data: lastSync } = useLastRosterSync();
+  const lastSyncedAt = lastSync?.synced_at ?? null;
 
   const { data: members = [], isLoading: membersLoading } = useQuery({
     queryKey: ["members-full"],
@@ -147,6 +147,7 @@ export default function Export() {
             {lastSyncedAt && (
               <Badge variant="outline" className="text-xs font-normal">
                 Last synced: {format(new Date(lastSyncedAt), "MMM d, yyyy h:mm a")}
+                {lastSync?.synced_by_name ? ` by ${lastSync.synced_by_name}` : ""}
               </Badge>
             )}
           </div>
@@ -162,16 +163,12 @@ export default function Export() {
             onClick={async () => {
               setSyncing(true);
               try {
-                const { error } = await supabase
-                  .from("dues_payments" as any)
-                  .update({ exported: true } as any)
-                  .eq("exported", false);
+                // One shared step: marks the payments and records the checkpoint for every officer.
+                const { error } = await supabase.rpc("mark_roster_data_synced");
                 if (error) throw error;
 
                 queryClient.invalidateQueries({ queryKey: ["dues-payments"] });
-                const now = new Date().toISOString();
-                localStorage.setItem("lastExportSyncAt", now);
-                setLastSyncedAt(now);
+                await queryClient.invalidateQueries({ queryKey: LAST_ROSTER_SYNC_KEY });
                 toast({
                   title: "Data marked as synced",
                   description: "Member data and dues payments have been marked as synced with EAA Roster Tool.",

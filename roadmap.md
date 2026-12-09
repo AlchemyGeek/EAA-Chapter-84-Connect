@@ -9,3 +9,8 @@
 - [x] Keep the prior statistics year live through December 31 and freeze it January 1.
 - [x] Make statistics calendar-year based, including December renewals and new members.
 - [x] Add and verify an All Officers audience in Email List Builder.
+- [x] Move all chapter records with a member when their roster number changes (one database step).
+- [x] Keep the roster payment note in step with payment corrections and removals.
+- [x] Share the Last Synced checkpoint across officers and use it for the Import warning.
+- [ ] Deleted payment: restore expiration date and standing too? Waiting on the owner's answer (currently left unchanged).
+
