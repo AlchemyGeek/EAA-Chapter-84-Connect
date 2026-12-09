@@ -1,4 +1,5 @@
 import { useTrackEngagement } from "@/hooks/useTrackEngagement";
+import { resolveRenewalFee } from "@/lib/studentMembership";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -95,6 +96,7 @@ type Member = {
   expiration_date: string | null;
   eaa_expiration: string | null;
   member_type: string | null;
+  birth_date: string | null;
 };
 
 type DuesPayment = {
@@ -139,15 +141,15 @@ export default function DuesPayment() {
     },
   });
 
-  // Set default amount from Annual fee once loaded
+  // Default amount: the regular renewal fee until a member is picked,
+  // then that member's own renewal fee (student under 19, otherwise regular).
+  const defaultAmountFor = (m: Member | null) => {
+    const fee = resolveRenewalFee(fees, m);
+    return fee ? String(fee.amount) : "";
+  };
   if (!amountInitialized && fees.length > 0) {
-    const annualFee = fees.find((f: any) =>
-      f.name.toLowerCase().includes("annual")
-    );
-    if (annualFee) {
-      setAmount(String(annualFee.amount));
-      setAmountInitialized(true);
-    }
+    setAmount(defaultAmountFor(selectedMember));
+    setAmountInitialized(true);
   }
 
   // Fetch all members for search
@@ -156,7 +158,7 @@ export default function DuesPayment() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("roster_members")
-        .select("key_id, first_name, last_name, eaa_number, email, current_standing, expiration_date, eaa_expiration, member_type")
+        .select("key_id, first_name, last_name, eaa_number, email, current_standing, expiration_date, eaa_expiration, member_type, birth_date")
         .order("last_name");
       if (error) throw error;
       return data as Member[];
@@ -299,7 +301,7 @@ export default function DuesPayment() {
       // Reset form
       setSelectedMember(null);
       setSearchTerm("");
-      setAmount("");
+      setAmount(defaultAmountFor(null));
       setMethod("");
       setPaymentDate(new Date());
       queryClient.invalidateQueries({ queryKey: ["dues-payments"] });
@@ -436,6 +438,7 @@ export default function DuesPayment() {
                     className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors flex justify-between items-center gap-2"
                     onClick={() => {
                       setSelectedMember(m);
+                      setAmount(defaultAmountFor(m));
                       setSearchTerm(`${m.first_name} ${m.last_name}`);
                     }}
                   >

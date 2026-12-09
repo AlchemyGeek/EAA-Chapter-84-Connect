@@ -1,4 +1,4 @@
-import { renewalFeeKind, STUDENT_RENEWAL_FEE } from "@/lib/studentMembership";
+import { renewalFeeKind, resolveRenewalFee } from "@/lib/studentMembership";
 import { useState } from "react"; // refreshed
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -399,13 +399,7 @@ export default function MemberHome() {
       const match = chapterFees.find((f) => f.name.toUpperCase().includes(q));
       if (match) return match;
     }
-    if (renewalFeeKind(member as any) === "student") {
-      const student = chapterFees.find((f) => f.name.trim().toLowerCase() === STUDENT_RENEWAL_FEE);
-      if (student) return student;
-    }
-    return chapterFees.find(
-      (f) => f.name.toLowerCase().includes("annual") || f.name.toLowerCase().includes("renewal") || f.name.toLowerCase().includes("renew")
-    );
+    return resolveRenewalFee(chapterFees, member as any);
   })();
   const renewalUrl = renewalFee?.payment_url || siteLinks.find(
     (l) => l.name.toLowerCase().includes("renewal") || l.name.toLowerCase().includes("renew")

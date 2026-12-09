@@ -12,3 +12,4 @@
 - Mark data synced only through the `mark_roster_data_synced` RPC and read the checkpoint through `useLastRosterSync`; no sync state in browser storage, so Export and Import agree for every officer.
 - Database rules are checked with self-rolling-back SQL blocks kept in `src/test/*.sql` (each ends by raising "ALL CHECKS PASSED"), since the sandbox cannot open its own write transaction.
 
+- Pick a member's renewal fee only through `resolveRenewalFee` in the student-membership module, so Member Home and Membership Due Payment cannot propose different prices and a student fee never serves as the regular fallback.
