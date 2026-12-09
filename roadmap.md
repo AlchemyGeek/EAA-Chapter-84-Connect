@@ -8,3 +8,4 @@
 - [x] Add Membership Statistics years with December 1 rollover and frozen historical snapshots.
 - [x] Keep the prior statistics year live through December 31 and freeze it January 1.
 - [x] Make statistics calendar-year based, including December renewals and new members.
+- [x] Add and verify an All Officers audience in Email List Builder.

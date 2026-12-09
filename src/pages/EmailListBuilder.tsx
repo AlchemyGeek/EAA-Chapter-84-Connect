@@ -13,6 +13,7 @@ import { Mail, Copy, Users } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 type AudienceKey =
+  | "all_officers"
   | "active_all"
   | "active_good"
   | "active_overdue"
@@ -21,6 +22,11 @@ type AudienceKey =
   | "active_good_unsigned_proxy_2026";
 
 const AUDIENCES: { value: AudienceKey; label: string; description: string }[] = [
+  {
+    value: "all_officers",
+    label: "All officers",
+    description: "Everyone listed in Chapter Leadership, regardless of dues status. Each email address appears once.",
+  },
   {
     value: "active_all",
     label: "All active members",

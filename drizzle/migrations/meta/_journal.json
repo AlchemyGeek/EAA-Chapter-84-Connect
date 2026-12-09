@@ -78,6 +78,13 @@
       "when": 1796769407723,
       "tag": "0010_freeze_prior_statistics_after_december",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796848485722,
+      "tag": "0011_add_all_officers_email_audience",
+      "breakpoints": true
     }
   ]
 }
