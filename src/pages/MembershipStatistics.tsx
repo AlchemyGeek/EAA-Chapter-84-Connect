@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line } from "recharts";
 import { Users, UserCheck, UserX, UserPlus, AlertTriangle, ChevronDown, RefreshCw, Info } from "lucide-react";
-import { availableMembershipStatisticsYears, hasStatisticsYearStarted, isDateInStatisticsYear, isHistoricalStatisticsYear, lastVisibleStatisticsMonthIndex, membershipStatisticsMonthIndex, membershipStatisticsYearAt } from "@/lib/membershipStatisticsYears";
+import { availableMembershipStatisticsYears, defaultMembershipStatisticsYear, hasStatisticsYearStarted, isDateInStatisticsYear, isHistoricalStatisticsYear, lastVisibleStatisticsMonthIndex, membershipStatisticsMonthIndex, membershipStatisticsYearAt } from "@/lib/membershipStatisticsYears";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -66,7 +66,7 @@ export default function MembershipStatistics() {
   const now = new Date();
   const currentStatisticsYear = membershipStatisticsYearAt(now);
   const years = availableMembershipStatisticsYears(now);
-  const [selectedYear, setSelectedYear] = useState(currentStatisticsYear);
+  const [selectedYear, setSelectedYear] = useState(() => defaultMembershipStatisticsYear(now));
   const isHistoricalYear = isHistoricalStatisticsYear(selectedYear, now);
   const hasYearStarted = hasStatisticsYearStarted(selectedYear, now);
 
@@ -85,7 +85,6 @@ export default function MembershipStatistics() {
       if (error) throw error;
       return data;
     },
-    enabled: hasYearStarted,
   });
 
   const { data: lastImport } = useQuery({
@@ -107,7 +106,6 @@ export default function MembershipStatistics() {
       if (error) throw error;
       return data;
     },
-    enabled: hasYearStarted,
   });
 
   const { data: inactiveByImport = [] } = useQuery({
@@ -120,7 +118,9 @@ export default function MembershipStatistics() {
   });
 
   const lastVisibleMonthIndex = lastVisibleStatisticsMonthIndex(selectedYear, now);
-  const statisticsMembers = hasYearStarted ? members : [];
+  // An upcoming year (offered from December 1) shows its starting figures from the
+  // live roster; its monthly charts stay empty until January 1.
+  const statisticsMembers = members;
 
   // Members added inside the app (e.g. approved applicants) have no date_added
   // until the next roster import, so fall back to when the record was created.
@@ -286,14 +286,14 @@ export default function MembershipStatistics() {
       <div className="flex items-center justify-between flex-wrap gap-2 -mt-3">
         <p className="text-sm text-muted-foreground">
           {!hasYearStarted
-            ? `The ${selectedYear} statistics begin January 1, ${selectedYear}.`
+            ? `Starting figures for ${selectedYear} from the current roster. Monthly charts begin January 1, ${selectedYear}.`
             : isHistoricalYear
               ? `Frozen at the final roster import of ${selectedYear}.`
               : selectedYear < currentStatisticsYear
                 ? `The ${selectedYear} statistics remain live through December 31, ${selectedYear}.`
                 : `The ${selectedYear} statistics cover January 1 through December 31, ${selectedYear}.`}
         </p>
-        {hasYearStarted && lastImport?.imported_at && (
+        {lastImport?.imported_at && (
           <span className="text-xs text-muted-foreground">
             Last import: {new Date(lastImport.imported_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
           </span>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   availableMembershipStatisticsYears,
+  defaultMembershipStatisticsYear,
   hasStatisticsYearStarted,
   isDateInStatisticsYear,
   isHistoricalStatisticsYear,
@@ -24,6 +25,21 @@ describe("membership statistics years", () => {
     expect(membershipStatisticsYearAt(new Date(2027, 10, 30))).toBe(2027);
     expect(membershipStatisticsYearAt(new Date(2027, 11, 1))).toBe(2028);
     expect(availableMembershipStatisticsYears(new Date(2027, 11, 1))).toEqual([2028, 2027, 2026]);
+  });
+
+  it("opens on the year in progress through December and moves on January 1", () => {
+    expect(defaultMembershipStatisticsYear(new Date(2026, 10, 30))).toBe(2026);
+    expect(defaultMembershipStatisticsYear(new Date(2026, 11, 1))).toBe(2026);
+    expect(defaultMembershipStatisticsYear(new Date(2026, 11, 31))).toBe(2026);
+    expect(defaultMembershipStatisticsYear(new Date(2027, 0, 1))).toBe(2027);
+  });
+
+  it("follows the same handoff every later year", () => {
+    expect(availableMembershipStatisticsYears(new Date(2028, 10, 30))).toEqual([2028, 2027, 2026]);
+    expect(availableMembershipStatisticsYears(new Date(2028, 11, 1))).toEqual([2029, 2028, 2027, 2026]);
+    expect(defaultMembershipStatisticsYear(new Date(2028, 11, 1))).toBe(2028);
+    expect(defaultMembershipStatisticsYear(new Date(2029, 0, 1))).toBe(2029);
+    expect(availableMembershipStatisticsYears(new Date(2029, 3, 15))).toEqual([2029, 2028, 2027, 2026]);
   });
 
   it("keeps December renewals and applications in their calendar year", () => {

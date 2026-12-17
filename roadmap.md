@@ -12,5 +12,6 @@
 - [x] Move all chapter records with a member when their roster number changes (one database step).
 - [x] Keep the roster payment note in step with payment corrections and removals.
 - [x] Share the Last Synced checkpoint across officers and use it for the Import warning.
+- [x] Statistics open on the year in progress through December; the upcoming year shows live starting figures from December 1, every year.
 - [ ] Deleted payment: restore expiration date and standing too? Waiting on the owner's answer (currently left unchanged).
 
