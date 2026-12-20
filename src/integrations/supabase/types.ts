@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.1"
-  }
   public: {
     Tables: {
       badge_deliveries: {
@@ -24,7 +19,6 @@ export type Database = {
           key_id: number
           year: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           delivered_at?: string
@@ -67,7 +61,6 @@ export type Database = {
           summary: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           added_at?: string
           category: Database["public"]["Enums"]["briefing_room_category"]
@@ -81,7 +74,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           published_at?: string | null
-          search_vector?: never
+          search_vector?: unknown
           source_name: string
           source_published_at?: string | null
           source_url: string
@@ -102,7 +95,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           published_at?: string | null
-          search_vector?: never
+          search_vector?: unknown
           source_name?: string
           source_published_at?: string | null
           source_url?: string
@@ -119,7 +112,6 @@ export type Database = {
           id: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           auto_publish?: boolean
           created_at?: string
@@ -143,7 +135,6 @@ export type Database = {
           id: string
           volunteer_key_id: number
         }
-        ComputedFields: never
         Insert: {
           application_id: string
           assigned_at?: string
@@ -184,7 +175,6 @@ export type Database = {
           id: string
           sent_at: string
         }
-        ComputedFields: never
         Insert: {
           assignment_id: string
           email_type: string
@@ -215,7 +205,6 @@ export type Database = {
           template_key: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           id?: string
@@ -238,7 +227,6 @@ export type Database = {
           id: string
           key_id: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -261,7 +249,6 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -289,7 +276,6 @@ export type Database = {
           key_id: number
           role: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -312,7 +298,6 @@ export type Database = {
           sort_order: number
           storage_path: string
         }
-        ComputedFields: never
         Insert: {
           classified_id: string
           created_at?: string
@@ -349,7 +334,7 @@ export type Database = {
           description: string
           expires_at: string
           id: string
-          links: NonNullable<Json>
+          links: Json
           posted_at: string
           price: number | null
           status: Database["public"]["Enums"]["classified_status"]
@@ -357,7 +342,6 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           author_email: string
           author_key_id: number
@@ -369,7 +353,7 @@ export type Database = {
           description: string
           expires_at: string
           id?: string
-          links?: NonNullable<Json>
+          links?: Json
           posted_at?: string
           price?: number | null
           status?: Database["public"]["Enums"]["classified_status"]
@@ -388,7 +372,7 @@ export type Database = {
           description?: string
           expires_at?: string
           id?: string
-          links?: NonNullable<Json>
+          links?: Json
           posted_at?: string
           price?: number | null
           status?: Database["public"]["Enums"]["classified_status"]
@@ -415,7 +399,6 @@ export type Database = {
           recorded_by: string | null
           recorded_by_name: string | null
         }
-        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -461,7 +444,6 @@ export type Database = {
           status: string
           template_name: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -494,7 +476,6 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -523,7 +504,6 @@ export type Database = {
           token: string
           used_at: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -540,13 +520,806 @@ export type Database = {
         }
         Relationships: []
       }
+      flyboard_aircraft: {
+        Row: {
+          created_at: string
+          icao24: string | null
+          id: string
+          registration: string
+        }
+        Insert: {
+          created_at?: string
+          icao24?: string | null
+          id?: string
+          registration: string
+        }
+        Update: {
+          created_at?: string
+          icao24?: string | null
+          id?: string
+          registration?: string
+        }
+        Relationships: []
+      }
+      flyboard_airports: {
+        Row: {
+          created_at: string
+          elevation_ft: number | null
+          ident: string
+          is_passport: boolean
+          is_washington: boolean
+          latitude: number
+          longitude: number
+          name: string
+          passport_region: string | null
+          public_use: boolean
+          runway_surface: string | null
+          state: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          elevation_ft?: number | null
+          ident: string
+          is_passport?: boolean
+          is_washington?: boolean
+          latitude: number
+          longitude: number
+          name: string
+          passport_region?: string | null
+          public_use?: boolean
+          runway_surface?: string | null
+          state?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          elevation_ft?: number | null
+          ident?: string
+          is_passport?: boolean
+          is_washington?: boolean
+          latitude?: number
+          longitude?: number
+          name?: string
+          passport_region?: string | null
+          public_use?: boolean
+          runway_surface?: string | null
+          state?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      flyboard_chapter_totals: {
+        Row: {
+          distance_nm: number
+          duration_seconds: number
+          flights_count: number
+          journey_distance_nm: number
+          singleton: boolean
+          updated_at: string
+        }
+        Insert: {
+          distance_nm?: number
+          duration_seconds?: number
+          flights_count?: number
+          journey_distance_nm?: number
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          distance_nm?: number
+          duration_seconds?: number
+          flights_count?: number
+          journey_distance_nm?: number
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      flyboard_config: {
+        Row: {
+          active_provider: string
+          created_at: string
+          member_launch_date: string | null
+          singleton: boolean
+          updated_at: string
+        }
+        Insert: {
+          active_provider?: string
+          created_at?: string
+          member_launch_date?: string | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active_provider?: string
+          created_at?: string
+          member_launch_date?: string | null
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      flyboard_field_groups: {
+        Row: {
+          field_ident: string
+          group_key: string
+        }
+        Insert: {
+          field_ident: string
+          group_key: string
+        }
+        Update: {
+          field_ident?: string
+          group_key?: string
+        }
+        Relationships: []
+      }
+      flyboard_field_totals: {
+        Row: {
+          field_ident: string
+          first_member_key_id: number | null
+          first_visit: string
+          updated_at: string
+        }
+        Insert: {
+          field_ident: string
+          first_member_key_id?: number | null
+          first_visit: string
+          updated_at?: string
+        }
+        Update: {
+          field_ident?: string
+          first_member_key_id?: number | null
+          first_visit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_field_totals_field_ident_fkey"
+            columns: ["field_ident"]
+            isOneToOne: true
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_field_totals_first_member_key_id_fkey"
+            columns: ["first_member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_flight_dismissals: {
+        Row: {
+          created_at: string
+          flight_id: string
+          key_id: number
+        }
+        Insert: {
+          created_at?: string
+          flight_id: string
+          key_id: number
+        }
+        Update: {
+          created_at?: string
+          flight_id?: string
+          key_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_flight_dismissals_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_flights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_flight_dismissals_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_flights: {
+        Row: {
+          aircraft_id: string
+          arrival_field: string | null
+          arrival_time: string
+          counted: boolean
+          created_at: string
+          departure_field: string | null
+          departure_time: string
+          distance_nm: number
+          duration_seconds: number
+          flight_date: string
+          id: string
+          is_rental: boolean
+          member_key_id: number | null
+          processed_at: string | null
+          track_points: Json | null
+        }
+        Insert: {
+          aircraft_id: string
+          arrival_field?: string | null
+          arrival_time: string
+          counted?: boolean
+          created_at?: string
+          departure_field?: string | null
+          departure_time: string
+          distance_nm?: number
+          duration_seconds: number
+          flight_date: string
+          id?: string
+          is_rental?: boolean
+          member_key_id?: number | null
+          processed_at?: string | null
+          track_points?: Json | null
+        }
+        Update: {
+          aircraft_id?: string
+          arrival_field?: string | null
+          arrival_time?: string
+          counted?: boolean
+          created_at?: string
+          departure_field?: string | null
+          departure_time?: string
+          distance_nm?: number
+          duration_seconds?: number
+          flight_date?: string
+          id?: string
+          is_rental?: boolean
+          member_key_id?: number | null
+          processed_at?: string | null
+          track_points?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_flights_aircraft_id_fkey"
+            columns: ["aircraft_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_aircraft"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_flights_arrival_field_fkey"
+            columns: ["arrival_field"]
+            isOneToOne: false
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_flights_departure_field_fkey"
+            columns: ["departure_field"]
+            isOneToOne: false
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_flights_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_journey_stops: {
+        Row: {
+          latitude: number
+          longitude: number
+          name: string
+          position: number
+        }
+        Insert: {
+          latitude: number
+          longitude: number
+          name: string
+          position: number
+        }
+        Update: {
+          latitude?: number
+          longitude?: number
+          name?: string
+          position?: number
+        }
+        Relationships: []
+      }
+      flyboard_member_aircraft: {
+        Row: {
+          aircraft_id: string
+          created_at: string
+          id: string
+          key_id: number
+          relationship: string
+        }
+        Insert: {
+          aircraft_id: string
+          created_at?: string
+          id?: string
+          key_id: number
+          relationship?: string
+        }
+        Update: {
+          aircraft_id?: string
+          created_at?: string
+          id?: string
+          key_id?: number
+          relationship?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_member_aircraft_aircraft_id_fkey"
+            columns: ["aircraft_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_aircraft"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_member_aircraft_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_member_field_totals: {
+        Row: {
+          field_ident: string
+          first_visit: string
+          id: string
+          last_aircraft_id: string | null
+          last_visit: string
+          member_key_id: number | null
+          updated_at: string
+          visits: number
+        }
+        Insert: {
+          field_ident: string
+          first_visit: string
+          id?: string
+          last_aircraft_id?: string | null
+          last_visit: string
+          member_key_id?: number | null
+          updated_at?: string
+          visits?: number
+        }
+        Update: {
+          field_ident?: string
+          first_visit?: string
+          id?: string
+          last_aircraft_id?: string | null
+          last_visit?: string
+          member_key_id?: number | null
+          updated_at?: string
+          visits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_member_field_totals_field_ident_fkey"
+            columns: ["field_ident"]
+            isOneToOne: false
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_member_field_totals_last_aircraft_id_fkey"
+            columns: ["last_aircraft_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_aircraft"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_member_field_totals_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_member_settings: {
+        Row: {
+          chapter_patches_seen_at: string | null
+          created_at: string
+          key_id: number
+          last_visited_at: string | null
+          patches_seen_at: string | null
+          show_name: boolean
+          updated_at: string
+          welcomed_at: string | null
+        }
+        Insert: {
+          chapter_patches_seen_at?: string | null
+          created_at?: string
+          key_id: number
+          last_visited_at?: string | null
+          patches_seen_at?: string | null
+          show_name?: boolean
+          updated_at?: string
+          welcomed_at?: string | null
+        }
+        Update: {
+          chapter_patches_seen_at?: string | null
+          created_at?: string
+          key_id?: number
+          last_visited_at?: string | null
+          patches_seen_at?: string | null
+          show_name?: boolean
+          updated_at?: string
+          welcomed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_member_settings_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: true
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_member_totals: {
+        Row: {
+          distance_nm: number
+          duration_seconds: number
+          flights_count: number
+          id: string
+          member_key_id: number | null
+          updated_at: string
+        }
+        Insert: {
+          distance_nm?: number
+          duration_seconds?: number
+          flights_count?: number
+          id?: string
+          member_key_id?: number | null
+          updated_at?: string
+        }
+        Update: {
+          distance_nm?: number
+          duration_seconds?: number
+          flights_count?: number
+          id?: string
+          member_key_id?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_member_totals_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_patch_awards: {
+        Row: {
+          detail: string | null
+          earned_at: string
+          earned_on: string
+          earner_key_id: number | null
+          flight_id: string | null
+          id: string
+          member_key_id: number | null
+          patch_id: string
+          tier: number
+          updated_at: string
+        }
+        Insert: {
+          detail?: string | null
+          earned_at?: string
+          earned_on: string
+          earner_key_id?: number | null
+          flight_id?: string | null
+          id?: string
+          member_key_id?: number | null
+          patch_id: string
+          tier?: number
+          updated_at?: string
+        }
+        Update: {
+          detail?: string | null
+          earned_at?: string
+          earned_on?: string
+          earner_key_id?: number | null
+          flight_id?: string | null
+          id?: string
+          member_key_id?: number | null
+          patch_id?: string
+          tier?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_patch_awards_earner_key_id_fkey"
+            columns: ["earner_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+          {
+            foreignKeyName: "flyboard_patch_awards_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_flights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_patch_awards_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+          {
+            foreignKeyName: "flyboard_patch_awards_patch_id_fkey"
+            columns: ["patch_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_patches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flyboard_patch_marks: {
+        Row: {
+          kind: string
+          mark: string
+          member_key_id: number | null
+        }
+        Insert: {
+          kind: string
+          mark: string
+          member_key_id?: number | null
+        }
+        Update: {
+          kind?: string
+          mark?: string
+          member_key_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_patch_marks_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_patch_milestones: {
+        Row: {
+          awarded_at: string | null
+          earned_on: string | null
+          flight_id: string | null
+          patch_id: string
+          threshold: number
+        }
+        Insert: {
+          awarded_at?: string | null
+          earned_on?: string | null
+          flight_id?: string | null
+          patch_id: string
+          threshold: number
+        }
+        Update: {
+          awarded_at?: string | null
+          earned_on?: string | null
+          flight_id?: string | null
+          patch_id?: string
+          threshold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_patch_milestones_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_flights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flyboard_patch_milestones_patch_id_fkey"
+            columns: ["patch_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_patches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flyboard_patches: {
+        Row: {
+          color: string
+          created_at: string
+          description: string
+          emblem: string
+          end_date: string | null
+          gold_threshold: number | null
+          hidden: boolean
+          id: string
+          name: string
+          retired_at: string | null
+          scope: string
+          silver_threshold: number | null
+          sort_order: number
+          start_date: string | null
+          tier_unit: string | null
+          tiered: boolean
+        }
+        Insert: {
+          color: string
+          created_at?: string
+          description: string
+          emblem: string
+          end_date?: string | null
+          gold_threshold?: number | null
+          hidden?: boolean
+          id: string
+          name: string
+          retired_at?: string | null
+          scope: string
+          silver_threshold?: number | null
+          sort_order?: number
+          start_date?: string | null
+          tier_unit?: string | null
+          tiered?: boolean
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string
+          emblem?: string
+          end_date?: string | null
+          gold_threshold?: number | null
+          hidden?: boolean
+          id?: string
+          name?: string
+          retired_at?: string | null
+          scope?: string
+          silver_threshold?: number | null
+          sort_order?: number
+          start_date?: string | null
+          tier_unit?: string | null
+          tiered?: boolean
+        }
+        Relationships: []
+      }
+      flyboard_provider_observations: {
+        Row: {
+          fetched_at: string
+          flight_id: string
+          id: string
+          provider: string
+          provider_flight_key: string
+          raw_payload: Json | null
+        }
+        Insert: {
+          fetched_at?: string
+          flight_id: string
+          id?: string
+          provider: string
+          provider_flight_key: string
+          raw_payload?: Json | null
+        }
+        Update: {
+          fetched_at?: string
+          flight_id?: string
+          id?: string
+          provider?: string
+          provider_flight_key?: string
+          raw_payload?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_provider_observations_flight_id_fkey"
+            columns: ["flight_id"]
+            isOneToOne: false
+            referencedRelation: "flyboard_flights"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flyboard_route_totals: {
+        Row: {
+          arrival_field: string
+          departure_field: string
+          first_flight: string
+          flights_count: number
+          id: string
+          is_chapter_total: boolean
+          last_flight: string
+          member_key_id: number | null
+          updated_at: string
+        }
+        Insert: {
+          arrival_field: string
+          departure_field: string
+          first_flight: string
+          flights_count?: number
+          id?: string
+          is_chapter_total?: boolean
+          last_flight: string
+          member_key_id?: number | null
+          updated_at?: string
+        }
+        Update: {
+          arrival_field?: string
+          departure_field?: string
+          first_flight?: string
+          flights_count?: number
+          id?: string
+          is_chapter_total?: boolean
+          last_flight?: string
+          member_key_id?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flyboard_route_totals_arrival_field_fkey"
+            columns: ["arrival_field"]
+            isOneToOne: false
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_route_totals_departure_field_fkey"
+            columns: ["departure_field"]
+            isOneToOne: false
+            referencedRelation: "flyboard_airports"
+            referencedColumns: ["ident"]
+          },
+          {
+            foreignKeyName: "flyboard_route_totals_member_key_id_fkey"
+            columns: ["member_key_id"]
+            isOneToOne: false
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
+      flyboard_sync_runs: {
+        Row: {
+          completed_at: string | null
+          details: Json
+          error_message: string | null
+          flights_added: number
+          id: string
+          provider: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          completed_at?: string | null
+          details?: Json
+          error_message?: string | null
+          flights_added?: number
+          id?: string
+          provider: string
+          started_at?: string
+          status: string
+        }
+        Update: {
+          completed_at?: string | null
+          details?: Json
+          error_message?: string | null
+          flights_added?: number
+          id?: string
+          provider?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       hangar_talk_member_tags: {
         Row: {
           created_at: string
           key_id: number
           tag_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           key_id: number
@@ -582,7 +1355,6 @@ export type Database = {
           post_id: string
           storage_path: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -613,7 +1385,6 @@ export type Database = {
           post_id: string
           tag_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -653,7 +1424,6 @@ export type Database = {
           type: Database["public"]["Enums"]["hangar_talk_post_type"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           author_key_id: number
           body: string
@@ -696,7 +1466,6 @@ export type Database = {
           post_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           author_key_id: number
           body: string
@@ -740,7 +1509,6 @@ export type Database = {
           last_notified_at: string | null
           post_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -780,7 +1548,6 @@ export type Database = {
           label: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -814,7 +1581,6 @@ export type Database = {
           volunteer_notes: string | null
           volunteering_visible_in_directory: boolean
         }
-        ComputedFields: never
         Insert: {
           application_status?: string | null
           aviation_visible_in_directory?: boolean
@@ -864,7 +1630,6 @@ export type Database = {
           id: string
           key_id: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -889,7 +1654,6 @@ export type Database = {
           storage_path: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -937,7 +1701,6 @@ export type Database = {
           welcome_sent_at: string | null
           zip_code: string
         }
-        ComputedFields: never
         Insert: {
           address: string
           archived_at?: string | null
@@ -1007,7 +1770,6 @@ export type Database = {
           uploaded_by: string | null
           uploaded_by_name: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           extracted_text?: string | null
@@ -1015,7 +1777,7 @@ export type Database = {
           extraction_status?: string
           id?: string
           issue_date: string
-          search_vector?: never
+          search_vector?: unknown
           storage_path: string
           title: string
           updated_at?: string
@@ -1029,7 +1791,7 @@ export type Database = {
           extraction_status?: string
           id?: string
           issue_date?: string
-          search_vector?: never
+          search_vector?: unknown
           storage_path?: string
           title?: string
           updated_at?: string
@@ -1045,7 +1807,6 @@ export type Database = {
           id: string
           role: Database["public"]["Enums"]["app_role"]
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1068,7 +1829,6 @@ export type Database = {
           key_id: number
           member_name: string
         }
-        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -1096,7 +1856,6 @@ export type Database = {
           updated_at: string
           url: string
         }
-        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -1133,7 +1892,6 @@ export type Database = {
           new_value: string | null
           old_value: string | null
         }
-        ComputedFields: never
         Insert: {
           change_type: string
           created_at?: string
@@ -1182,7 +1940,6 @@ export type Database = {
           removed_count: number | null
           status: string | null
         }
-        ComputedFields: never
         Insert: {
           added_count?: number | null
           file_name?: string | null
@@ -1213,22 +1970,21 @@ export type Database = {
           id: string
           import_id: string
           key_id: number
-          snapshot: NonNullable<Json>
+          snapshot: Json
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           import_id: string
           key_id: number
-          snapshot: NonNullable<Json>
+          snapshot: Json
         }
         Update: {
           created_at?: string
           id?: string
           import_id?: string
           key_id?: number
-          snapshot?: NonNullable<Json>
+          snapshot?: Json
         }
         Relationships: [
           {
@@ -1304,7 +2060,6 @@ export type Database = {
           youth_protection: string | null
           zip_code: string | null
         }
-        ComputedFields: never
         Insert: {
           address_private?: boolean | null
           admin_level_desc?: string | null
@@ -1467,7 +2222,6 @@ export type Database = {
           updated_at: string
           url: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1498,7 +2252,6 @@ export type Database = {
           type: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1531,7 +2284,6 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1550,20 +2302,19 @@ export type Database = {
       }
       survey_responses: {
         Row: {
-          answers: NonNullable<Json>
+          answers: Json
           id: string
           submitted_at: string
           survey_key: string
         }
-        ComputedFields: never
         Insert: {
-          answers?: NonNullable<Json>
+          answers?: Json
           id?: string
           submitted_at?: string
           survey_key: string
         }
         Update: {
-          answers?: NonNullable<Json>
+          answers?: Json
           id?: string
           submitted_at?: string
           survey_key?: string
@@ -1577,7 +2328,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1602,7 +2352,6 @@ export type Database = {
           member_phone: string | null
           opportunity_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1643,7 +2392,6 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by_key_id: number
@@ -1675,7 +2423,6 @@ export type Database = {
           key_id: number
           opportunity_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1717,7 +2464,7 @@ export type Database = {
         Returns: string
       }
       engagement_by_member: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           email: string
           events_30d: number
@@ -1739,7 +2486,7 @@ export type Database = {
         }[]
       }
       engagement_kpis: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           active_30d: number
           active_7d: number
@@ -1750,14 +2497,205 @@ export type Database = {
         }[]
       }
       engagement_trend: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           active_members: number
           week_start: string
         }[]
       }
+      flyboard_activity: {
+        Args: { _days?: number; _include_examples?: boolean }
+        Returns: Json
+      }
+      flyboard_attribute_flight: {
+        Args: { _flight_id: string; _member_key_id: number }
+        Returns: undefined
+      }
+      flyboard_award: {
+        Args: {
+          _field?: string
+          _flight: string
+          _member: number
+          _patch: string
+          _tier: number
+        }
+        Returns: undefined
+      }
+      flyboard_chart_flights: {
+        Args: never
+        Returns: {
+          arrival_field: string
+          departure_field: string
+          example: boolean
+          flight_date: string
+          id: string
+          own: boolean
+          track_points: Json
+        }[]
+      }
+      flyboard_chart_routes: {
+        Args: never
+        Returns: {
+          arrival_field: string
+          departure_field: string
+          flights_count: number
+          id: string
+          own: boolean
+        }[]
+      }
+      flyboard_claim_flight: {
+        Args: { _flight_id: string }
+        Returns: undefined
+      }
+      flyboard_cleanup_flights: { Args: never; Returns: number }
+      flyboard_count_flight: {
+        Args: { _flight_id: string }
+        Returns: undefined
+      }
+      flyboard_current_key_id: { Args: never; Returns: number }
+      flyboard_dismiss_flight: {
+        Args: { _flight_id: string }
+        Returns: undefined
+      }
+      flyboard_distance_nm: {
+        Args: { _lat1: number; _lat2: number; _lon1: number; _lon2: number }
+        Returns: number
+      }
+      flyboard_evaluate_all: { Args: never; Returns: undefined }
+      flyboard_evaluate_chapter: {
+        Args: { _flight: string }
+        Returns: undefined
+      }
+      flyboard_evaluate_flight: {
+        Args: { _flight: string }
+        Returns: undefined
+      }
+      flyboard_evaluate_member: { Args: { _m: number }; Returns: undefined }
+      flyboard_field_visitors: { Args: { _field: string }; Returns: Json }
+      flyboard_icao24: { Args: { _registration: string }; Returns: string }
+      flyboard_is_officer: { Args: never; Returns: boolean }
+      flyboard_jackets: { Args: never; Returns: Json }
+      flyboard_journey: { Args: never; Returns: Json }
+      flyboard_longest_run: {
+        Args: { _kind: string; _member: number }
+        Returns: number
+      }
+      flyboard_matching_flights: {
+        Args: { _aircraft_id: string; _date: string }
+        Returns: {
+          arrival_field: string
+          departure_field: string
+          departure_time: string
+          distance_nm: number
+          duration_seconds: number
+          example: boolean
+          flight_date: string
+          id: string
+          registration: string
+          taken: boolean
+        }[]
+      }
+      flyboard_member_jacket: { Args: { _key_id: number }; Returns: Json }
+      flyboard_patch_json: {
+        Args: {
+          _earner: string
+          a: Database["public"]["Tables"]["flyboard_patch_awards"]["Row"]
+          p: Database["public"]["Tables"]["flyboard_patches"]["Row"]
+        }
+        Returns: Json
+      }
+      flyboard_patch_news: { Args: never; Returns: Json }
+      flyboard_patch_news_seen: { Args: { _scope: string }; Returns: undefined }
+      flyboard_process_flight: {
+        Args: { _flight: Json; _provider: string; _provider_key: string }
+        Returns: Json
+      }
+      flyboard_real_flights: {
+        Args: never
+        Returns: {
+          aircraft_id: string
+          arrival_field: string | null
+          arrival_time: string
+          counted: boolean
+          created_at: string
+          departure_field: string | null
+          departure_time: string
+          distance_nm: number
+          duration_seconds: number
+          flight_date: string
+          id: string
+          is_rental: boolean
+          member_key_id: number | null
+          processed_at: string | null
+          track_points: Json | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "flyboard_flights"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      flyboard_register_tail: {
+        Args: {
+          _icao24?: string
+          _registration: string
+          _relationship?: string
+        }
+        Returns: string
+      }
+      flyboard_remove_rental_flight: {
+        Args: { _flight_id: string }
+        Returns: undefined
+      }
+      flyboard_rental_flights: {
+        Args: never
+        Returns: {
+          arrival_field: string
+          departure_field: string
+          departure_time: string
+          distance_nm: number
+          duration_seconds: number
+          example: boolean
+          flight_date: string
+          id: string
+          member_name: string
+          own: boolean
+          registration: string
+        }[]
+      }
+      flyboard_shared_flights: {
+        Args: never
+        Returns: {
+          arrival_field: string
+          departure_field: string
+          departure_time: string
+          distance_nm: number
+          duration_seconds: number
+          example: boolean
+          flight_date: string
+          id: string
+          registration: string
+          taken: boolean
+        }[]
+      }
+      flyboard_sync_participation: {
+        Args: { _correct?: boolean; _flight: string }
+        Returns: undefined
+      }
+      flyboard_unregister_tail: {
+        Args: { _aircraft_id: string; _relationship?: string }
+        Returns: undefined
+      }
+      flyboard_validate_claim_date: {
+        Args: { _date: string }
+        Returns: undefined
+      }
+      flyboard_visit_summary: { Args: never; Returns: Json }
+      flyboard_welcome: { Args: never; Returns: Json }
+      flyboard_welcome_done: { Args: never; Returns: undefined }
       get_directory_members: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           aircraft_built: string
           aircraft_owned: string
@@ -1816,14 +2754,14 @@ export type Database = {
         Returns: boolean
       }
       inactive_members_by_import: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           imported_at: string
           inactive_count: number
           total_members: number
         }[]
       }
-      is_active_member: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_active_member: { Args: never; Returns: boolean }
       is_classified_author: { Args: { _key_id: number }; Returns: boolean }
       is_officer: { Args: { _user_email: string }; Returns: boolean }
       is_roster_self: { Args: { _key_id: number }; Returns: boolean }
@@ -2098,3 +3036,4 @@ export const Constants = {
     },
   },
 } as const
+

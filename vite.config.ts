@@ -66,4 +66,27 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/node_modules/maplibre-gl/") || id.includes("/node_modules/@maplibre/")) {
+            return "flyboard-map-engine";
+          }
+          if (id.includes("/node_modules/leaflet/") || id.includes("/node_modules/react-leaflet/") || id.includes("/node_modules/@react-leaflet/")) {
+            return "flyboard-map-controls";
+          }
+          if (id.endsWith("/_shared/flyboard/airports.json")) {
+            return "flyboard-airports";
+          }
+          if (id.includes("/node_modules/recharts/") || /\/node_modules\/(?:d3-[^/]+|victory-vendor)\//.test(id)) {
+            return "statistics-charts";
+          }
+          if (id.includes("/node_modules/xlsx/")) {
+            return "roster-spreadsheets";
+          }
+        },
+      },
+    },
+  },
 }));

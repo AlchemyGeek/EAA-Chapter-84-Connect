@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Pencil, Save, X } from "lucide-react";
 import {
@@ -27,6 +27,9 @@ function formatValue(value: any, type?: string): string {
 }
 
 interface EditableSectionProps {
+  id?: string;
+  defaultOpen?: boolean;
+  children?: ReactNode;
   title: string;
   icon?: LucideIcon;
   fields: EditableFieldDef[];
@@ -39,6 +42,9 @@ interface EditableSectionProps {
 }
 
 export function EditableSection({
+  id,
+  defaultOpen = false,
+  children,
   title,
   icon: Icon,
   fields,
@@ -90,8 +96,8 @@ export function EditableSection({
   };
 
   return (
-    <Accordion type="single" collapsible>
-      <AccordionItem value={title} className="border rounded-lg px-4">
+    <Accordion type="single" collapsible defaultValue={defaultOpen ? title : undefined}>
+      <AccordionItem id={id} value={title} className="border rounded-lg px-4">
         <AccordionTrigger className="text-sm font-semibold">
           <span className="flex items-center gap-2">
             {Icon && <Icon className="h-4 w-4 text-secondary" />}
@@ -209,6 +215,7 @@ export function EditableSection({
               </div>
             </div>
           )}
+          {children}
         </AccordionContent>
       </AccordionItem>
     </Accordion>

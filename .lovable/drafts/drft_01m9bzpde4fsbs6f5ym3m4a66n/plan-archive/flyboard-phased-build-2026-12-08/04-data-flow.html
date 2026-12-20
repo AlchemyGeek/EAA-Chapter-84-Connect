@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 300" role="img" aria-label="Two flight providers feed one normalized history that serves member and public views" style="width:100%;height:auto;font-family:var(--font-sans)">
+  <defs>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-secondary)"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="var(--fg-secondary)" stroke-width="1">
+    <path d="M120 55 H155 Q165 55 165 65 V115 Q165 125 175 125 H190" marker-end="url(#flow-arrow)"/>
+    <path d="M120 200 H155 Q165 200 165 190 V145 Q165 135 175 135 H190" marker-end="url(#flow-arrow)"/>
+    <line x1="310" y1="130" x2="345" y2="130" marker-end="url(#flow-arrow)"/>
+    <path d="M465 130 H490 Q500 130 500 120 V70 Q500 60 510 60 H525" marker-end="url(#flow-arrow)"/>
+    <path d="M465 130 H490 Q500 130 500 140 V200 Q500 210 510 210 H525" marker-end="url(#flow-arrow)"/>
+  </g>
+  <g>
+    <rect x="10" y="25" width="110" height="60" rx="8" fill="var(--bg-secondary)" stroke="var(--fg-secondary)"/>
+    <text x="65" y="50" text-anchor="middle" font-size="14" fill="var(--fg-primary)">FlyItaly Free</text>
+    <text x="65" y="69" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">available first</text>
+
+    <rect x="10" y="170" width="110" height="60" rx="8" fill="var(--bg-secondary)" stroke="var(--fg-secondary)"/>
+    <text x="65" y="195" text-anchor="middle" font-size="14" fill="var(--fg-primary)">OpenSky</text>
+    <text x="65" y="214" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">after approval</text>
+
+    <rect x="190" y="90" width="120" height="80" rx="8" fill="var(--bg-accent-translucent)" stroke="var(--fg-accent)"/>
+    <text x="250" y="117" text-anchor="middle" font-size="14" fill="var(--fg-primary)">Shared adapter</text>
+    <text x="250" y="137" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">normalize + dedupe</text>
+    <text x="250" y="154" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">one active source</text>
+
+    <rect x="345" y="90" width="120" height="80" rx="8" fill="var(--bg-secondary)" stroke="var(--fg-secondary)"/>
+    <text x="405" y="116" text-anchor="middle" font-size="14" fill="var(--fg-primary)">Flight history</text>
+    <text x="405" y="137" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">90-day details</text>
+    <text x="405" y="154" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">permanent totals</text>
+
+    <rect x="525" y="30" width="105" height="60" rx="8" fill="var(--bg-secondary)" stroke="var(--fg-secondary)"/>
+    <text x="577" y="55" text-anchor="middle" font-size="14" fill="var(--fg-primary)">Members</text>
+    <text x="577" y="74" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">privacy enforced</text>
+
+    <rect x="525" y="180" width="105" height="60" rx="8" fill="var(--bg-secondary)" stroke="var(--fg-secondary)"/>
+    <text x="577" y="205" text-anchor="middle" font-size="14" fill="var(--fg-primary)">Public</text>
+    <text x="577" y="224" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">aggregates only</text>
+  </g>
+  <text x="320" y="278" text-anchor="middle" font-size="12" fill="var(--fg-secondary)">Example flights support draft testing before credentials arrive</text>
+</svg>

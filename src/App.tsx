@@ -51,6 +51,7 @@ import HangarTalkEdit from "./pages/HangarTalkEdit";
 import NotFound from "./pages/NotFound";
 import Unsubscribe from "./pages/Unsubscribe";
 import OAuthConsent from "./pages/OAuthConsent";
+import Flyboard from "./pages/Flyboard";
 
 
 const queryClient = new QueryClient({
@@ -91,6 +92,7 @@ const App = () => (
               <Route path="/imports/:importId" element={<ImportReport />} />
               <Route path="/export" element={<Export />} />
               <Route path="/site-config" element={<SiteConfig />} />
+              <Route path="/flyboard" element={<Flyboard />} />
                 <Route path="/membership-stats" element={<MembershipStatistics />} />
                 <Route path="/membership-badges" element={<MembershipBadges />} />
                 <Route path="/user-roles" element={<UserRoles />} />

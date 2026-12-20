@@ -15,3 +15,23 @@
 - [x] Statistics open on the year in progress through December; the upcoming year shows live starting figures from December 1, every year.
 - [ ] Deleted payment: restore expiration date and standing too? Waiting on the owner's answer (currently left unchanged).
 
+- [x] Flyboard 1: officer-only dark chart, airport search, and member aircraft/privacy settings.
+- [x] Flyboard 2 foundation: live FlyItaly collection, safe route reads, duplicate protection, 90-day cleanup, permanent totals, and provider readiness checks.
+- [ ] Flyboard 2 remaining: nightly batching/retries and provider comparison; OpenSky connector waits for written permission and credentials.
+- [x] Current Flyboard step: show recorded paths, including local flights, with optional dashed example routes hidden by default; verify desktop/mobile and live manual update.
+- [ ] Nightly collection and bounded failure recovery: blocked by denied secure-scheduling credential access; no nightly job was applied.
+- [x] Flyboard 3: private all-time field visitors, saved rental tails and date/time matching, single-flight claims, shared-tail suggestions and dismissals; signed-in desktop/mobile checks and security tests.
+- [x] Flyboard 4: permanent recorded-flight chapter journey, 30/60/90-day Lately totals, private recent moments, and visit greetings; signed-in desktop/mobile checks passed.
+- [x] Flyboard 5: pilot/chapter jackets, 19 pilot and chapter starting patches, plain/silver/gold stitching, member jackets from visitor names, greeting patch news, and one-time welcome; rule, privacy and signed-in desktop/mobile checks passed.
+- [ ] Flyboard 6: officer patch, journey, provider, and sync administration.
+- [ ] Flyboard 7: sanitized Flyover panel, member launch, full verification, and version advance.
+- [x] Fix rental-only aircraft collection; verified N5512E December 6 search at 4:20 PM Pacific returns the provider-recorded 4:34 PM PAE round trip first; 15 targeted tests pass.
+- [x] Add map controls to fit currently shown flights and focus on Washington; verified real routes, shown examples, 44px controls, and no overflow on desktop and mobile.
+- [x] Remove Replay and count existing and future recorded flights toward permanent Chapter miles immediately, excluding examples; verified 879 nm on desktop/mobile, retention and duplicate safety, and all 59 Flyboard tests with separate fixture accounts.
+- [x] Rental flight removal: members remove their own, officers remove others' (hidden members unnamed); undoes history, visits, routes, Chapter miles and patches only that flight earned; tests and signed-in desktop/mobile checks passed.
+
+- [x] Frame Flyboard below-map sections with tinted headings, dismissible airport details and separate officer maintenance; verified signed-in desktop/mobile.
+- [x] Show the latest five rental flights with Show more for earlier flights; five tests passed, signed-in real list and larger-response expansion verified on desktop/mobile.
+- [x] Add an off-by-default My flights only chart toggle; four rule tests and signed-in desktop/mobile filtering, counts and restoration checks passed.
+- [x] Celebrate new patches: one-time pop-up for a member's own new patch, dismissible chapter banner above the chart, and a tap-to-open card on every patch; wording tests and signed-in desktop/mobile checks passed.
+- [x] Add the Many Wings chapter patch: all-time unique participants, milestones at 5/10/25/50/75/100, collector-card progress, chapter celebrations and rental-removal correction; 23 wording tests, 23 integration tests and signed-in desktop/mobile checks passed.

@@ -34,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MemberImageGallery } from "@/components/member/MemberImageGallery";
+import { AircraftSettings } from "@/components/flyboard/AircraftSettings";
 import { useUnseenBriefingCount } from "@/lib/briefingRoom/api";
 
 import { CheckForUpdatesButton } from "@/components/CheckForUpdatesButton";
@@ -677,6 +678,8 @@ export default function MemberHome() {
             />
             <EditableSection
               title="Aviation & Aircraft"
+              id="flyboard-aircraft-settings"
+              defaultOpen={window.location.hash === "#flyboard-aircraft-settings"}
               icon={Plane}
               fields={aviationFieldDefs}
               data={member}
@@ -687,7 +690,11 @@ export default function MemberHome() {
                 toggleVisibility.mutate({ field: "aviation_visible_in_directory", visible: checked })
               }
               directoryToggleDisabled={toggleVisibility.isPending}
-            />
+            >
+              {viewIsOfficerOrAbove && !isRestricted && (
+                <AircraftSettings keyId={member.key_id} readOnly={!!impersonateKeyId} />
+              )}
+            </EditableSection>
             <EditableSection
               title="EAA Volunteering"
               icon={Award}
@@ -803,6 +810,7 @@ export default function MemberHome() {
               </div>
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Insights</p>
+                <AdminLink to="/flyboard" icon={Plane} label="Flyboard" badge="Officer preview" />
                 <AdminLink to="/membership-stats" icon={BarChart3} label="Membership Statistics" />
                 <AdminLink to="/member-engagement" icon={Activity} label="Member Engagement" />
               </div>

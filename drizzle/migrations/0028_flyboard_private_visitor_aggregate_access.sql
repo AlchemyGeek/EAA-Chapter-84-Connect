@@ -1,0 +1,4 @@
+ALTER POLICY "Officers read member field totals" ON public.flyboard_member_field_totals USING(public.flyboard_is_officer() AND member_key_id=public.flyboard_current_key_id());
+ALTER POLICY "Officers read field totals" ON public.flyboard_field_totals USING(false);
+ALTER POLICY "Officers read route totals" ON public.flyboard_route_totals USING(public.flyboard_is_officer() AND (is_chapter_total OR member_key_id=public.flyboard_current_key_id()));
+ALTER POLICY "Officers read member totals" ON public.flyboard_member_totals USING(public.flyboard_is_officer() AND member_key_id=public.flyboard_current_key_id());

@@ -1,0 +1,2 @@
+REVOKE ALL ON public.flyboard_patches, public.flyboard_patch_awards, public.flyboard_patch_marks, public.flyboard_field_groups FROM anon, authenticated;
+GRANT ALL ON public.flyboard_patches, public.flyboard_patch_awards, public.flyboard_patch_marks, public.flyboard_field_groups TO service_role;

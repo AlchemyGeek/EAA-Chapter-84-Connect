@@ -1,0 +1,1 @@
+GRANT SELECT ON public.flyboard_member_field_totals TO authenticated;

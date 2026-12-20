@@ -113,6 +113,181 @@
       "when": 1796849360901,
       "tag": "0015_move_member_chapter_records_order",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796849361901,
+      "tag": "0016_flyboard_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796849362901,
+      "tag": "0017_flyboard_tail_number_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796849363901,
+      "tag": "0018_flyboard_flight_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796849364901,
+      "tag": "0019_flyboard_chapter_totals_processing_initialized",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796849365901,
+      "tag": "0020_flyboard_construction_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796849366901,
+      "tag": "0021_flyboard_registration_length",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796849367901,
+      "tag": "0022_flyboard_transactional_processing",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796849368901,
+      "tag": "0023_flyboard_private_route_reader",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796849369901,
+      "tag": "0024_flyboard_private_aircraft_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796849370901,
+      "tag": "0025_flyboard_aircraft_owner_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796849371901,
+      "tag": "0026_flyboard_private_chart_flights",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796849372901,
+      "tag": "0027_flyboard_visitors_and_claim_readers",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796849373901,
+      "tag": "0028_flyboard_private_visitor_aggregate_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796849374901,
+      "tag": "0029_flyboard_member_history_read_grant",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796849375901,
+      "tag": "0030_flyboard_journey_and_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796849376901,
+      "tag": "0031_flyboard_moment_arrival_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796849377901,
+      "tag": "0032_flyboard_recorded_miles_immediately",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796849378901,
+      "tag": "0033_flyboard_jackets_and_patches",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796849379901,
+      "tag": "0034_flyboard_patch_records_private",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796849380901,
+      "tag": "0035_flyboard_count_only_confirmed_rental_flights",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796849381901,
+      "tag": "0036_flyboard_remove_rental_flights",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796849382901,
+      "tag": "0037_flyboard_remove_rental_flight_keeps_unrelated_patches",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796849383901,
+      "tag": "0038_flyboard_patch_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796849384901,
+      "tag": "0039_flyboard_many_wings_participation_patch",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796849385901,
+      "tag": "0040_flyboard_many_wings_keep_future_milestones",
+      "breakpoints": true
     }
   ]
 }
