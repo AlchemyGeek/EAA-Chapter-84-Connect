@@ -2196,7 +2196,6 @@ export type Database = {
           synced_by: string | null
           synced_by_name: string | null
         }
-        ComputedFields: never
         Insert: {
           id?: string
           payments_marked?: number
@@ -2765,10 +2764,7 @@ export type Database = {
       is_classified_author: { Args: { _key_id: number }; Returns: boolean }
       is_officer: { Args: { _user_email: string }; Returns: boolean }
       is_roster_self: { Args: { _key_id: number }; Returns: boolean }
-      mark_roster_data_synced: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      mark_roster_data_synced: { Args: never; Returns: string }
       member_update_own_record: {
         Args: {
           _address_private?: boolean

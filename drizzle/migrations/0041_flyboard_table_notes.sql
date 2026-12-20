@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.flyboard_patch_milestones IS 'Flyboard: dates on which each chapter participation milestone (Many Wings) was reached. Service-only.';
