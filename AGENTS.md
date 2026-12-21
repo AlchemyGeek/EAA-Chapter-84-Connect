@@ -32,3 +32,4 @@
 - Apply rental-flight display pagination in the shared presentation helper before own/officer grouping, so both groups share one newest-first window without restricting removal access to older flights.
 - Filter the Flyboard chart through the sanitized reader's own flag in a shared presentation helper; keep map paths, visited markers and counts in the same scope without altering chapter totals or privacy.
 - Decide which patches are still unacknowledged in the database from per-member seen timestamps and serve them through the patch-news reader; the celebration, chapter banner and jackets render one shared emblem and patch card, so a patch is celebrated once on any device and looks identical everywhere.
+- Scheduled calls to backend functions authenticate through the generated cron-auth helper and the managed schedule tools, never with keys written into SQL or code; the nightly Flyboard collection isolates each aircraft so one failure cannot stop the fleet.

@@ -19,7 +19,7 @@
 - [x] Flyboard 2 foundation: live FlyItaly collection, safe route reads, duplicate protection, 90-day cleanup, permanent totals, and provider readiness checks.
 - [ ] Flyboard 2 remaining: nightly batching/retries and provider comparison; OpenSky connector waits for written permission and credentials.
 - [x] Current Flyboard step: show recorded paths, including local flights, with optional dashed example routes hidden by default; verify desktop/mobile and live manual update.
-- [ ] Nightly collection and bounded failure recovery: blocked by denied secure-scheduling credential access; no nightly job was applied.
+- [x] Nightly collection at 09:34 UTC (owned aircraft, last 3 days, one aircraft failing does not stop the rest); first scheduled run verified.
 - [x] Flyboard 3: private all-time field visitors, saved rental tails and date/time matching, single-flight claims, shared-tail suggestions and dismissals; signed-in desktop/mobile checks and security tests.
 - [x] Flyboard 4: permanent recorded-flight chapter journey, 30/60/90-day Lately totals, private recent moments, and visit greetings; signed-in desktop/mobile checks passed.
 - [x] Flyboard 5: pilot/chapter jackets, 19 pilot and chapter starting patches, plain/silver/gold stitching, member jackets from visitor names, greeting patch news, and one-time welcome; rule, privacy and signed-in desktop/mobile checks passed.

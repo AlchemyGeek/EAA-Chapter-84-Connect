@@ -2,7 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { flightDistanceNm, requireApprovedProvider } from "../_shared/flyboard/providers.ts";
-import { collectionAircraftFilter } from "../_shared/flyboard/collection.ts";
+import { collectionAircraftFilter, SCHEDULED_TIME_BUDGET_MS, scheduledRunStatus } from "../_shared/flyboard/collection.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import airports from "../_shared/flyboard/airports.json" with { type: "json" };
 
 const schema = z.object({
@@ -24,7 +25,9 @@ Deno.serve(async (request) => {
   if (!authorization?.startsWith("Bearer ")) return respond({ error: "Sign in required" }, 401);
   if (!url || !serviceKey || !publicKey) return respond({ error: "Service configuration unavailable" }, 503);
   const admin = createClient(url, serviceKey);
-  const internal = authorization.slice(7) === serviceKey;
+  // The nightly schedule authenticates with the managed scheduling credential.
+  const scheduled = authenticateCronRequest(request) === null;
+  const internal = scheduled || authorization.slice(7) === serviceKey;
   if (!internal) {
     const caller = createClient(url, publicKey, { global: { headers: { Authorization: authorization } } });
     const { data, error } = await caller.auth.getUser(authorization.slice(7));
@@ -55,18 +58,24 @@ Deno.serve(async (request) => {
   }
   if (input.data.aircraftId && unique.size === 0) return respond({ error: "Save this aircraft before looking up its flights" }, 404);
   // Keep a manual run bounded; a future nightly coordinator can batch a large chapter fleet.
-  if (unique.size > 12 && !input.data.aircraftId) return respond({ error: "Choose one aircraft for this update" }, 400);
+  if (unique.size > 12 && !input.data.aircraftId && !scheduled) return respond({ error: "Choose one aircraft for this update" }, 400);
 
   const { data: run, error: runError } = await admin.from("flyboard_sync_runs").insert({ provider: provider.name, status: "running" }).select("id").single();
   if (runError) return respond({ error: "Update could not be started" }, 503);
   let added = 0;
   let checked = 0;
+  const failed: string[] = [];
+  let skipped = 0;
+  const startedAt = Date.now();
   try {
     const date = new Date();
     const to = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - 1)).toISOString().slice(0, 10);
     const from = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - input.data.days)).toISOString().slice(0, 10);
     const fields = new Map(airports.map((airport) => [airport.ident, airport]));
     for (const aircraft of unique.values()) {
+      // A scheduled run stops starting new aircraft near the time limit; the next night covers them.
+      if (scheduled && Date.now() - startedAt > SCHEDULED_TIME_BUDGET_MS) { skipped += 1; continue; }
+      try {
       let icao24 = aircraft.icao24;
       if (!icao24) {
         const { data, error } = await admin.rpc("flyboard_icao24", { _registration: aircraft.registration });
@@ -106,11 +115,17 @@ Deno.serve(async (request) => {
         if (data?.added) added += 1;
       }
       checked += 1;
+      } catch (error) {
+        // On a scheduled run one aircraft's failure must not stop the rest of the fleet.
+        if (!scheduled) throw error;
+        failed.push(aircraft.registration);
+      }
     }
     const { error: cleanupError } = await admin.rpc("flyboard_cleanup_flights");
     if (cleanupError) throw new Error("History cleanup could not complete");
-    await admin.from("flyboard_sync_runs").update({ status: "completed", completed_at: new Date().toISOString(), flights_added: added, details: { checked, from, to } }).eq("id", run.id);
-    return respond({ added, checked, from, to, provider: provider.name });
+    const status = scheduledRunStatus(checked, failed.length);
+    await admin.from("flyboard_sync_runs").update({ status, completed_at: new Date().toISOString(), flights_added: added, error_message: failed.length ? `${failed.length} aircraft could not be updated` : null, details: { checked, from, to, scheduled, failed, skipped } }).eq("id", run.id);
+    return respond({ added, checked, failed: failed.length, skipped, from, to, provider: provider.name }, status === "failed" ? 503 : 200);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Flight update unavailable";
     await admin.from("flyboard_sync_runs").update({ status: "failed", completed_at: new Date().toISOString(), flights_added: added, error_message: message, details: { checked } }).eq("id", run.id);
