@@ -30,7 +30,7 @@ export default function Flyboard() {
   useTrackEngagement("page_view:flyboard");
   const { user, loading, isOfficerOrAbove } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = ["advice", "chart", "badges", "aircraft"].includes(params.get("tab") ?? "") ? params.get("tab")! : "advice";
+  const tab = ["chart", "aircraft", "badges", "advice"].includes(params.get("tab") ?? "") ? params.get("tab")! : "chart";
   const setTab = (value: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("tab", value); return next; });
   const [search, setSearch] = useState("");
   const [selectedAirport, setSelectedAirport] = useState<FlyboardAirport | null>(null);
@@ -150,10 +150,10 @@ export default function Flyboard() {
       {member && <PatchCelebration keyId={member.key_id} />}
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
         <TabsList aria-label="What would you like to do?" className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border-[0.5px] p-1 sm:grid-cols-4">
-          <TabsTrigger value="advice" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MessageCircle className="h-5 w-5 shrink-0" />Ask a member</TabsTrigger>
-          <TabsTrigger value="chart" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MapPinned className="h-5 w-5 shrink-0" />Flight chart</TabsTrigger>
-          <TabsTrigger value="badges" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Award className="h-5 w-5 shrink-0" />Badges &amp; jackets</TabsTrigger>
+          <TabsTrigger value="chart" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MapPinned className="h-5 w-5 shrink-0" />Flight Chart</TabsTrigger>
           <TabsTrigger value="aircraft" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Plane className="h-5 w-5 shrink-0" />Aircraft &amp; logging</TabsTrigger>
+          <TabsTrigger value="badges" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Award className="h-5 w-5 shrink-0" />Badges</TabsTrigger>
+          <TabsTrigger value="advice" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MessageCircle className="h-5 w-5 shrink-0" />Ask</TabsTrigger>
         </TabsList>
         <TabsContent value="advice" className="space-y-5">
           <section aria-labelledby="flyboard-advice-heading" className="space-y-3">
