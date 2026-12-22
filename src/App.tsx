@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -51,8 +52,8 @@ import HangarTalkEdit from "./pages/HangarTalkEdit";
 import NotFound from "./pages/NotFound";
 import Unsubscribe from "./pages/Unsubscribe";
 import OAuthConsent from "./pages/OAuthConsent";
-import Flyboard from "./pages/Flyboard";
 
+const Flyboard = lazy(() => import("./pages/Flyboard"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -92,7 +93,7 @@ const App = () => (
               <Route path="/imports/:importId" element={<ImportReport />} />
               <Route path="/export" element={<Export />} />
               <Route path="/site-config" element={<SiteConfig />} />
-              <Route path="/flyboard" element={<Flyboard />} />
+              <Route path="/flyboard" element={<Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">Loading Flyboard…</div>}><Flyboard /></Suspense>} />
                 <Route path="/membership-stats" element={<MembershipStatistics />} />
                 <Route path="/membership-badges" element={<MembershipBadges />} />
                 <Route path="/user-roles" element={<UserRoles />} />
