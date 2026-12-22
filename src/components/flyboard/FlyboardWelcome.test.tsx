@@ -8,7 +8,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({
   upsert: async () => { if (store.fail) return { error: new Error("save failed") }; store.dismissed = true; return { error: null }; },
 }) } }));
 function mount() {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}><FlyboardWelcome userId="pilot" /></QueryClientProvider>);
+  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}><FlyboardWelcome userId="pilot" onChoose={vi.fn()} /></QueryClientProvider>);
 }
 afterEach(cleanup);
 beforeEach(() => { store.dismissed = false; store.fail = false; });

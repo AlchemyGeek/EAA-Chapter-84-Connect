@@ -148,7 +148,7 @@ export default function Flyboard() {
 
       </header>
 
-      <FlyboardWelcome userId={user.id} />
+      <FlyboardWelcome userId={user.id} onChoose={setTab} />
       {member && <PatchCelebration keyId={member.key_id} />}
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
         <TabsList aria-label="What would you like to do?" className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border-[0.5px] p-1 sm:grid-cols-4">

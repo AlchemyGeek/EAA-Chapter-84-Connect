@@ -88,6 +88,7 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
   const visited = new Set(routes.flatMap((route) => [route.from?.ident, route.to?.ident].filter(Boolean)));
 
   return (
+    <div className="space-y-2">
     <div className="relative isolate z-0 h-[430px] overflow-hidden rounded-lg border-[0.5px] border-border bg-muted sm:h-[520px]">
       <MapContainer
         center={[47.9083, -122.2815]}
@@ -142,13 +143,14 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
           </Polyline>
         ))}
       </MapContainer>
-      <div className="pointer-events-none absolute bottom-12 left-3 right-3 z-[500] flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border-[0.5px] border-border bg-background/95 px-3 py-2 text-base text-foreground">
-        <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
-        <span>Tap an airport dot to find members who’ve been there.</span>
-      </div>
       <div className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded bg-primary/90 px-2 py-1 text-[11px] leading-tight text-primary-foreground">
         <span className="pointer-events-auto">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="underline">OpenFreeMap</a></span>
       </div>
+    </div>
+      <p className="flex items-start gap-2 text-base leading-snug text-muted-foreground">
+        <MessageCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>Tap an airport dot to find members who’ve been there.</span>
+      </p>
     </div>
   );
 }
