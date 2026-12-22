@@ -148,13 +148,13 @@ export default function Flyboard() {
 
       </header>
 
-      <FlyboardWelcome userId={user.id} onChoose={setTab} />
+      <FlyboardWelcome userId={user.id} />
       {member && <PatchCelebration keyId={member.key_id} />}
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
         <TabsList aria-label="What would you like to do?" className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border-[0.5px] p-1 sm:grid-cols-4">
           <TabsTrigger value="chart" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MapPinned className="h-5 w-5 shrink-0" />Flight chart</TabsTrigger>
-          <TabsTrigger value="aircraft" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Plane className="h-5 w-5 shrink-0" />Aircraft &amp; logging</TabsTrigger>
           <TabsTrigger value="badges" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Award className="h-5 w-5 shrink-0" />Badges &amp; jackets</TabsTrigger>
+          <TabsTrigger value="aircraft" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Plane className="h-5 w-5 shrink-0" />Aircraft &amp; logging</TabsTrigger>
           <TabsTrigger value="advice" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MessageCircle className="h-5 w-5 shrink-0" />Ask a member</TabsTrigger>
         </TabsList>
         <TabsContent value="advice" className="space-y-5">
