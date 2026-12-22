@@ -1354,6 +1354,22 @@ export type Database = {
         }
         Relationships: []
       }
+      flyboard_welcome_dismissals: {
+        Row: {
+          dismissed_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dismissed_at?: string
+          user_id?: string
+        }
+        Update: {
+          dismissed_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       hangar_talk_member_tags: {
         Row: {
           created_at: string

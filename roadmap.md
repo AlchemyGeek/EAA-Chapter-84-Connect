@@ -37,3 +37,4 @@
 - [x] Add the Many Wings chapter patch: all-time unique participants, milestones at 5/10/25/50/75/100, collector-card progress, chapter celebrations and rental-removal correction; 23 wording tests, 23 integration tests and signed-in desktop/mobile checks passed.
 
 - [x] Organize Flyboard into four task tabs, elevate airport advice, and open a prepared Hangar Talk question; signed-in desktop/mobile checks passed.
+- [x] Add map interaction hints and a short welcome banner with a saved personal dismissal; desktop/mobile checks and two dismissal tests passed (browser persistence used a simulated saved preference; real preferences unchanged).

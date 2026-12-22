@@ -1,0 +1,1 @@
+ALTER POLICY "Read own welcome dismissal" ON public.flyboard_welcome_dismissals USING (user_id = (select auth.uid())); ALTER POLICY "Dismiss own welcome" ON public.flyboard_welcome_dismissals WITH CHECK (user_id = (select auth.uid()));

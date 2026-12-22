@@ -25,6 +25,7 @@ import { Jackets } from "@/components/flyboard/Jackets";
 import { WelcomeMoment } from "@/components/flyboard/WelcomeMoment";
 import { ChapterPatchBanner, PatchCelebration } from "@/components/flyboard/PatchNews";
 import referenceAirports from "../../supabase/functions/_shared/flyboard/airports.json";
+import { FlyboardWelcome } from "@/components/flyboard/FlyboardWelcome";
 
 export default function Flyboard() {
   useTrackEngagement("page_view:flyboard");
@@ -147,6 +148,7 @@ export default function Flyboard() {
 
       </header>
 
+      <FlyboardWelcome userId={user.id} />
       {member && <PatchCelebration keyId={member.key_id} />}
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
         <TabsList aria-label="What would you like to do?" className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border-[0.5px] p-1 sm:grid-cols-4">

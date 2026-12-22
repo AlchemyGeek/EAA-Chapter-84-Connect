@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CircleMarker, MapContainer, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { DomEvent } from "leaflet";
-import { Map, Scan } from "lucide-react";
+import { Map, Scan, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip as ControlTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
@@ -84,6 +84,7 @@ type Props = {
 
 export function FlyboardMap({ airports, routes = [], selectedAirport = null, onAirportSelect }: Props) {
   const [showLabels, setShowLabels] = useState(false);
+  const [hoveredAirport, setHoveredAirport] = useState<string | null>(null);
   const visited = new Set(routes.flatMap((route) => [route.from?.ident, route.to?.ident].filter(Boolean)));
 
   return (
@@ -92,6 +93,7 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
         center={[47.9083, -122.2815]}
         zoom={8}
         minZoom={2}
+        zoomAnimation={false}
         attributionControl={false}
         className="h-full w-full"
       >
@@ -112,10 +114,11 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
                 fillOpacity: isVisited ? 1 : 0.75,
                 weight: 1.5,
               }}
-              eventHandlers={{ click: () => onAirportSelect(airport) }}
+              eventHandlers={{ click: () => onAirportSelect(airport), mouseover: () => setHoveredAirport(airport.ident), mouseout: () => setHoveredAirport(null) }}
             >
               <Tooltip permanent={showLabels || airport.ident === "S43"} direction="top" offset={[0, -4]} className="flyboard-field-label">
-                {airport.ident}
+                <div>{airport.ident}</div>
+                {(hoveredAirport === airport.ident || (!showLabels && airport.ident !== "S43")) && <div>Tap to find members who’ve been here</div>}
               </Tooltip>
             </CircleMarker>
           );
@@ -139,6 +142,10 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
           </Polyline>
         ))}
       </MapContainer>
+      <div className="pointer-events-none absolute bottom-12 left-3 right-3 z-[500] flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg border-[0.5px] border-border bg-background/95 px-3 py-2 text-base text-foreground">
+        <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
+        <span>Tap an airport dot to find members who’ve been there.</span>
+      </div>
       <div className="pointer-events-none absolute bottom-2 left-2 z-[500] rounded bg-primary/90 px-2 py-1 text-[11px] leading-tight text-primary-foreground">
         <span className="pointer-events-auto">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="underline">OpenFreeMap</a></span>
       </div>
