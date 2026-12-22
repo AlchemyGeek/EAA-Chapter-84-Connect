@@ -35,3 +35,5 @@
 - [x] Add an off-by-default My flights only chart toggle; four rule tests and signed-in desktop/mobile filtering, counts and restoration checks passed.
 - [x] Celebrate new patches: one-time pop-up for a member's own new patch, dismissible chapter banner above the chart, and a tap-to-open card on every patch; wording tests and signed-in desktop/mobile checks passed.
 - [x] Add the Many Wings chapter patch: all-time unique participants, milestones at 5/10/25/50/75/100, collector-card progress, chapter celebrations and rental-removal correction; 23 wording tests, 23 integration tests and signed-in desktop/mobile checks passed.
+
+- [x] Organize Flyboard into four task tabs, elevate airport advice, and open a prepared Hangar Talk question; signed-in desktop/mobile checks passed.

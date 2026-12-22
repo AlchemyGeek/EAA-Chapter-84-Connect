@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { MapPinned, Search } from "lucide-react";
+import { MapPinned, Search, MessageCircle, Award, Plane } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useTrackEngagement } from "@/hooks/useTrackEngagement";
@@ -9,6 +9,7 @@ import { FlyboardMap } from "@/components/flyboard/FlyboardMap";
 import type { FlyboardAirport, FlyboardRoute } from "@/components/flyboard/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ProviderStatus } from "@/components/flyboard/ProviderStatus";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,9 @@ import referenceAirports from "../../supabase/functions/_shared/flyboard/airport
 export default function Flyboard() {
   useTrackEngagement("page_view:flyboard");
   const { user, loading, isOfficerOrAbove } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = ["advice", "chart", "badges", "aircraft"].includes(params.get("tab") ?? "") ? params.get("tab")! : "advice";
+  const setTab = (value: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set("tab", value); return next; });
   const [search, setSearch] = useState("");
   const [selectedAirport, setSelectedAirport] = useState<FlyboardAirport | null>(null);
   const [showExamples, setShowExamples] = useState(false);
@@ -104,6 +108,17 @@ export default function Flyboard() {
     return [...fields.values()];
   }, [airports, displayedRoutes]);
 
+  const adviceRoutes = useMemo(() => routes.filter((route) => !route.example), [routes]);
+  const adviceAirports = useMemo(() => {
+    const fields = new Map(airports.map((airport) => [airport.ident, airport]));
+    for (const route of adviceRoutes) {
+      if (route.from) fields.set(route.from.ident, route.from);
+      if (route.to) fields.set(route.to.ident, route.to);
+    }
+    if (selectedAirport) fields.set(selectedAirport.ident, selectedAirport);
+    return [...fields.values()];
+  }, [airports, adviceRoutes, selectedAirport]);
+
   const matches = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return [];
@@ -116,6 +131,7 @@ export default function Flyboard() {
 
   const chooseAirport = (airport: FlyboardAirport) => {
     setSelectedAirport(airport);
+    setTab("advice");
     setSearch("");
   };
 
@@ -128,22 +144,24 @@ export default function Flyboard() {
           <p className="mt-1 text-base text-muted-foreground">Welcome back{member?.first_name ? `, ${member.first_name}` : ""}.</p>
           {member && <VisitGreeting keyId={member.key_id} />}
         </div>
-        {member && <AircraftSettings keyId={member.key_id} compact />}
+
       </header>
 
-      {member && <FlightClaims keyId={member.key_id} />}
-      {member && <WelcomeMoment keyId={member.key_id} routes={welcomeRoutes} airports={mapAirports} />}
       {member && <PatchCelebration keyId={member.key_id} />}
-      {member && <ChapterPatchBanner keyId={member.key_id} />}
-
-      <section aria-labelledby="flyboard-chart-heading" className="space-y-3">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 id="flyboard-chart-heading" className="flex items-center gap-2 text-lg font-semibold"><MapPinned className="h-5 w-5 text-secondary" /> {myFlightsOnly ? "Your flight chart" : "The chapter chart"}</h2>
-          </div>
-          <div className="relative w-full sm:max-w-sm">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-5">
+        <TabsList aria-label="What would you like to do?" className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border-[0.5px] p-1 sm:grid-cols-4">
+          <TabsTrigger value="advice" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MessageCircle className="h-5 w-5 shrink-0" />Ask a member</TabsTrigger>
+          <TabsTrigger value="chart" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><MapPinned className="h-5 w-5 shrink-0" />Flight chart</TabsTrigger>
+          <TabsTrigger value="badges" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Award className="h-5 w-5 shrink-0" />Badges &amp; jackets</TabsTrigger>
+          <TabsTrigger value="aircraft" className="min-h-12 gap-2 whitespace-normal text-base data-[state=active]:shadow-none"><Plane className="h-5 w-5 shrink-0" />Aircraft &amp; logging</TabsTrigger>
+        </TabsList>
+        <TabsContent value="advice" className="space-y-5">
+          <section aria-labelledby="flyboard-advice-heading" className="space-y-3">
+            <h2 id="flyboard-advice-heading" className="text-2xl font-semibold">Planning a flight? Ask a member who's been.</h2>
+            <p className="max-w-3xl text-base text-muted-foreground">Find chapter members who have visited an unfamiliar airport. Ask about the field, the route, fuel, tie-downs, or local tips.</p>
+          <div className="relative w-full max-w-2xl">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Heading somewhere?" aria-label="Search fields by identifier or name" className="pl-9 text-base" onKeyDown={(event) => { if (event.key === "Escape") setSearch(""); }} />
+            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search any airport by identifier or name" aria-label="Search fields by identifier or name" className="pl-9 text-base" onKeyDown={(event) => { if (event.key === "Escape") setSearch(""); }} />
             {matches.length > 0 && (
               <div className="absolute z-[600] mt-1 w-full overflow-hidden rounded-md border bg-popover text-popover-foreground">
                 {matches.map((airport) => (
@@ -154,6 +172,22 @@ export default function Flyboard() {
               </div>
             )}
           </div>
+            {search.trim() && matches.length === 0 && <p className="text-base text-muted-foreground">No matching airports. Try another identifier or name.</p>}
+            <p className="text-base text-muted-foreground">Search anywhere in the airport list, or tap an airport dot on the map to find members to ask.</p>
+          </section>
+          {selectedAirport && <FieldVisitors key={selectedAirport.ident} airport={selectedAirport} onClose={() => setSelectedAirport(null)} />}
+          {airportsError && <p role="alert" className="text-base text-destructive">The fields could not be loaded. Please try again.</p>}
+          {flightsError && <p role="alert" className="text-base text-destructive">Flights could not be loaded. Please try again.</p>}
+          <FlyboardMap airports={adviceAirports} routes={adviceRoutes} selectedAirport={selectedAirport} onAirportSelect={chooseAirport} />
+        </TabsContent>
+        <TabsContent value="chart" className="space-y-5">
+          {member && <WelcomeMoment keyId={member.key_id} routes={welcomeRoutes} airports={mapAirports} />}
+      <section aria-labelledby="flyboard-chart-heading" className="space-y-3">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 id="flyboard-chart-heading" className="flex items-center gap-2 text-lg font-semibold"><MapPinned className="h-5 w-5 text-secondary" /> {myFlightsOnly ? "Your flight chart" : "The chapter chart"}</h2>
+          </div>
+
         </div>
         {airportsError && <p className="text-base text-destructive" role="alert">The fields could not be loaded. Please try again.</p>}
         {flightsError && <p className="text-base text-destructive" role="alert">Flights could not be loaded. Please try again.</p>}
@@ -183,11 +217,23 @@ export default function Flyboard() {
         {lastUpdate?.provider === "flyitaly" && <p className="text-base text-muted-foreground">Flight data: <a href="https://flyitalyadsb.com" target="_blank" rel="noreferrer" className="underline">FlyItalyADSB</a>, CC BY-SA 4.0</p>}
       </section>
 
-      {selectedAirport && <FieldVisitors airport={selectedAirport} onClose={() => setSelectedAirport(null)} />}
-      <ChapterJourney />
-      <Jackets />
-      <Lately includeExamples={showExamples} />
-      <ProviderStatus />
+          <Lately includeExamples={showExamples} />
+          <ChapterJourney />
+        </TabsContent>
+        <TabsContent value="badges" className="space-y-5">
+          <h2 className="text-2xl font-semibold">Badges &amp; jackets</h2>
+          <p className="text-base text-muted-foreground">Explore the chapter's patches and the stories on each member's jacket.</p>
+          {member && <ChapterPatchBanner keyId={member.key_id} />}
+          <Jackets />
+        </TabsContent>
+        <TabsContent value="aircraft" className="space-y-5">
+          <h2 className="text-2xl font-semibold">Aircraft &amp; logging</h2>
+          <p className="text-base text-muted-foreground">Manage your aircraft, find and claim rental flights, or update flight data.</p>
+          {member && <AircraftSettings keyId={member.key_id} />}
+          {member && <FlightClaims keyId={member.key_id} />}
+          <ProviderStatus />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,11 +18,12 @@ export default function HangarTalkNew() {
   const { data: me, isLoading } = useCurrentMember();
   const create = useCreatePost();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const withViewAs = useWithViewAs();
 
   const [type, setType] = useState<PostType>("question");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [title, setTitle] = useState(() => (params.get("title") ?? "").slice(0, 140));
+  const [body, setBody] = useState(() => (params.get("body") ?? "").slice(0, 10000));
   const [files, setFiles] = useState<File[]>([]);
   const [tagIds, setTagIds] = useState<string[]>([]);
 
