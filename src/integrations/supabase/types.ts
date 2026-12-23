@@ -1739,6 +1739,7 @@ export type Database = {
           caption: string | null
           created_at: string
           id: string
+          is_hero: boolean
           key_id: number
           sort_order: number
           storage_path: string
@@ -1749,6 +1750,7 @@ export type Database = {
           caption?: string | null
           created_at?: string
           id?: string
+          is_hero?: boolean
           key_id: number
           sort_order?: number
           storage_path: string
@@ -1758,6 +1760,7 @@ export type Database = {
           caption?: string | null
           created_at?: string
           id?: string
+          is_hero?: boolean
           key_id?: number
           sort_order?: number
           storage_path?: string
@@ -2744,6 +2747,7 @@ export type Database = {
         Args: { _flight: Json; _provider: string; _provider_key: string }
         Returns: Json
       }
+      flyboard_profile_badges: { Args: { _key_id: number }; Returns: Json }
       flyboard_real_flights: {
         Args: Record<PropertyKey, never>
         Returns: {

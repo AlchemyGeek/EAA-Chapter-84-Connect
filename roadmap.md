@@ -48,3 +48,5 @@
 
 - [x] Replace lifetime journey-stop patches with one permanent distance badge per calendar year, starting 2027; rollback-only database checks passed.
 - [x] Reset Chapter miles annually; verify year boundaries, retention, rental corrections, 40 rule tests and desktop/mobile display (future-year browser response simulated).
+
+- [x] Profile revamp: hero picture banner (chosen, else first photo), other photos only, Set as hero in Member Photos, earned Flyboard badges at the end for officers and self; rule tests, rollback-only database checks and desktop/phone checks passed.

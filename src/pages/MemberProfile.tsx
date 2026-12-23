@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   ArrowLeft,
@@ -23,6 +24,8 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTrackEngagement } from "@/hooks/useTrackEngagement";
+import { otherPhotos, pickHeroPhoto } from "@/lib/memberPhotos";
+import { ProfileFlyboardBadges } from "@/components/member/ProfileFlyboardBadges";
 
 
 export default function MemberProfile() {
@@ -61,7 +64,7 @@ export default function MemberProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("member_images")
-        .select("id, storage_path, caption, sort_order")
+        .select("id, storage_path, caption, sort_order, is_hero")
         .eq("key_id", Number(keyId))
         .order("sort_order");
       if (error) throw error;
@@ -126,32 +129,53 @@ export default function MemberProfile() {
   const hasSharedContactInfo = !!(member.cell_phone || member.home_phone || address);
   const hasContactCard = !!(member.email || (contactVisible && hasSharedContactInfo));
   const hasAviationInfo = member.ratings || member.aircraft_owned || member.aircraft_project || member.aircraft_built;
+  const hero = pickHeroPhoto(images);
+  const heroUrl = hero?.signedUrl || "";
+  const galleryImages = heroUrl ? otherPhotos(images) : images;
 
   return (
     <div className="min-h-screen bg-background">
       {/* Hero banner */}
-      <div className="bg-primary">
-        <div className="max-w-3xl mx-auto px-4 pt-4 pb-8">
+      <div className="relative bg-primary" data-testid="profile-hero">
+        {heroUrl && (
+          <>
+            <img
+              src={heroUrl}
+              alt={hero?.caption || `${fullName}'s hero picture`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/15 to-primary/55" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(heroUrl)}
+              aria-label="View hero picture full size"
+              className="absolute inset-0 h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            />
+          </>
+        )}
+        <div
+          className={`pointer-events-none relative max-w-3xl mx-auto px-4 pt-4 pb-8 flex flex-col ${heroUrl ? "min-h-[240px] sm:min-h-[320px] md:min-h-[380px]" : ""}`}
+        >
           <Button
             variant="ghost"
             size="sm"
             asChild
-            className="text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10 mb-4 -ml-2"
+            className="pointer-events-auto self-start min-h-[44px] text-primary-foreground hover:text-primary-foreground hover:bg-primary-foreground/10 mb-4 -ml-2"
           >
             <Link to="/members">
               <ArrowLeft className="h-4 w-4 mr-1.5" /> Directory
             </Link>
           </Button>
 
-          <div className="min-w-0">
-            <h1 className="text-xl md:text-2xl font-bold text-primary-foreground truncate">
+          <div className="min-w-0 mt-auto">
+            <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground break-words">
               {fullName}
             </h1>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-primary-foreground/60 text-sm">
+              <span className="text-primary-foreground/90 text-base">
                 EAA #{member.eaa_number || "—"}
               </span>
-              <Badge className="bg-primary-foreground/15 text-primary-foreground border-0 text-xs">
+              <Badge className="bg-primary-foreground/20 text-primary-foreground border-0 text-sm">
                 {member.member_type || "Member"}
               </Badge>
             </div>
@@ -162,7 +186,7 @@ export default function MemberProfile() {
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 -mt-3 pb-10 space-y-4">
         {/* Photo gallery */}
-        {images.length > 0 && (
+        {galleryImages.length > 0 && (
           <Card className="overflow-hidden">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 mb-2">
@@ -171,8 +195,8 @@ export default function MemberProfile() {
                   Photos
                 </span>
               </div>
-              <div className={`grid gap-2 ${images.length === 1 ? "grid-cols-1 max-w-xs" : images.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
-                {images.map((img) => (
+              <div className={`grid gap-2 ${galleryImages.length === 1 ? "grid-cols-1 max-w-xs" : galleryImages.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+                {galleryImages.map((img) => (
                   <button
                     key={img.id}
                     onClick={() => setLightboxUrl(img.signedUrl)}
@@ -194,6 +218,7 @@ export default function MemberProfile() {
         {/* Photo lightbox */}
         <Dialog open={!!lightboxUrl} onOpenChange={() => setLightboxUrl(null)}>
           <DialogContent className="max-w-3xl p-2 bg-black/90 border-0">
+            <DialogTitle className="sr-only">Enlarged photo</DialogTitle>
             {lightboxUrl && (
               <img
                 src={lightboxUrl}
@@ -307,6 +332,9 @@ export default function MemberProfile() {
             </CardContent>
           </Card>
         )}
+
+        {/* Flyboard badges */}
+        <ProfileFlyboardBadges keyId={Number(keyId)} />
 
         {/* No shared info fallback */}
         {!contactVisible && !aviationVisible && images.length === 0 && (!volunteeringVisible || volunteerBadges.length === 0) && (

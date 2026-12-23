@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Camera, Plus, Trash2, ChevronDown } from "lucide-react";
+import { Camera, Plus, Trash2, ChevronDown, Star } from "lucide-react";
+import { pickHeroPhoto } from "@/lib/memberPhotos";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -103,6 +104,23 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
     },
   });
 
+  const heroMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("member_images").update({ is_hero: true }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["member-images", keyId] });
+      queryClient.invalidateQueries({ queryKey: ["directory-member-images"] });
+      toast({ title: "Hero picture updated" });
+    },
+    onError: (err: any) => {
+      toast({ title: "Could not set hero picture", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const heroId = pickHeroPhoto(images)?.id;
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -154,6 +172,22 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
+                  {img.id === heroId ? (
+                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full border-[0.5px] border-secondary bg-background px-2.5 py-1 text-sm font-semibold text-foreground">
+                      <Star className="h-3.5 w-3.5 fill-current text-secondary" aria-hidden="true" /> Hero
+                    </span>
+                  ) : editable && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="absolute bottom-1.5 left-1.5 min-h-[44px] bg-background text-base"
+                      disabled={heroMutation.isPending}
+                      onClick={() => heroMutation.mutate(img.id)}
+                    >
+                      <Star className="mr-1.5 h-4 w-4" aria-hidden="true" /> Set as hero
+                    </Button>
+                  )}
                   {editable && (
                     <Button
                       variant="destructive"
@@ -189,6 +223,7 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
               <div className="text-xs text-muted-foreground mt-2 space-y-1">
                 <p>{images.length}/{MAX_IMAGES} photos · Max 5MB each</p>
                 <p>* Shown at the member's directory</p>
+                <p>The hero picture is the banner at the top of your profile. If you don't choose one, your first photo is used.</p>
               </div>
             )}
 

@@ -337,6 +337,13 @@
       "when": 1798054869337,
       "tag": "0047_flyboard_annual_distance_first_leg",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798056574115,
+      "tag": "0048_member_hero_photo_and_profile_badges",
+      "breakpoints": true
     }
   ]
 }
