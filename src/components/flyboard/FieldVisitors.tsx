@@ -2,7 +2,7 @@ import { FlyboardSection } from "./FlyboardSection";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, MapPin, MessageCircle, X } from "lucide-react";
+import { UserRound, MapPin, MessageCircle, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { FlyboardAirport } from "./types";
@@ -46,7 +46,7 @@ export function FieldVisitors({ airport, onClose }: { airport: FlyboardAirport; 
             {visitor.most_visits && <p className="text-base text-secondary">Goes most often</p>}
             {visitor.last_visit === latestVisit && <p className="text-base text-secondary">Most recent recorded visit</p>}
           </div>
-          {!visitor.own && <Button asChild variant="outline" className="min-h-[44px] shrink-0 text-base"><Link to={`/directory/${visitor.key_id}`}><ExternalLink className="mr-2 h-4 w-4" />Contact in Directory</Link></Button>}
+          <Button asChild variant="outline" className="min-h-[44px] shrink-0 text-base"><Link to={`/directory/${visitor.key_id}`} aria-label={`View ${visitor.name}'s profile`}><UserRound className="mr-2 h-4 w-4" />View profile</Link></Button>
         </li>)}
       </ul>
       {data.first_visit && !data.visitors.length && <p className="mt-3 text-base text-muted-foreground">Visitors to this field have kept their names private.</p>}
