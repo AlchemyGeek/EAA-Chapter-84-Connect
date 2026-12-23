@@ -26,6 +26,7 @@ import { WelcomeMoment } from "@/components/flyboard/WelcomeMoment";
 import { ChapterPatchBanner, PatchCelebration } from "@/components/flyboard/PatchNews";
 import referenceAirports from "../../supabase/functions/_shared/flyboard/airports.json";
 import { FlyboardWelcome } from "@/components/flyboard/FlyboardWelcome";
+import { searchAirports } from "@/lib/flyboard/airportSearch";
 
 export default function Flyboard() {
   useTrackEngagement("page_view:flyboard");
@@ -129,11 +130,7 @@ export default function Flyboard() {
     },
   });
 
-  const matches = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return [];
-    return referenceAirports.filter((airport) => airport.ident.toLowerCase().includes(query) || airport.name.toLowerCase().includes(query)).slice(0, 6);
-  }, [search]);
+  const matches = useMemo(() => searchAirports(referenceAirports, search), [search]);
 
   if (loading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading Flyboard…</div>;
   if (!user) return <Navigate to="/auth" replace />;
