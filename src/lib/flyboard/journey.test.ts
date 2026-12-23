@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { journeyPosition, type JourneyStop } from "./journey";
+import { annualJourneyPosition, journeyPosition, type JourneyStop } from "./journey";
 import { haversineNm } from "./geo";
 
 const stops: JourneyStop[] = [
@@ -10,6 +10,18 @@ const stops: JourneyStop[] = [
 const leg = haversineNm(stops[0], stops[1]);
 
 describe("Shared chapter journey", () => {
+  it("keeps the annual journey finished after a whole world route instead of starting another lap", () => {
+    const journey = annualJourneyPosition(stops, leg * 3);
+    expect(journey?.finished).toBe(true);
+    expect(journey?.fraction).toBe(1);
+    expect(journey?.completed.map((stop) => stop.name)).toEqual(["Oshkosh", "Harvey Field"]);
+    expect(journey?.total).toBe(leg * 3);
+  });
+  it("starts a new annual journey at zero independently of last year's distance", () => {
+    expect(annualJourneyPosition(stops, leg)?.completed.map((stop) => stop.name)).toEqual(["Oshkosh"]);
+    expect(annualJourneyPosition(stops, 0)?.completed).toEqual([]);
+    expect(annualJourneyPosition(stops, 0)?.from.name).toBe("Harvey Field");
+  });
   it("starts at Harvey Field with Oshkosh next and no miles", () => {
     const journey = journeyPosition(stops, 0);
     expect(journey?.from.name).toBe("Harvey Field");

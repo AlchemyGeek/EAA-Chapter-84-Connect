@@ -48,26 +48,25 @@ describe.skipIf(!service || !existsSync(sessionPath))("Flyboard private activity
     memberName = `${member.first_name} ${member.last_name}`;
     expect((await request("rpc/flyboard_visit_summary", {})).status).toBe(200);
   });
-  it("includes existing recorded flights before member launch, excluding examples", async () => {
+  it("uses the current calendar year's permanent distance, starting with 2027", async () => {
     const result = await request("rpc/flyboard_journey", {});
     expect(result.status).toBe(200);
-    expect(result.data.launch_date).toBeNull();
-    const flights = await rows("flyboard_flights?counted=is.true&select=id,distance_nm");
-    const examples = new Set((await rows("flyboard_provider_observations?provider=eq.example&select=flight_id")).map((row: { flight_id: string }) => row.flight_id));
-    const expected = flights.filter((flight: { id: string }) => !examples.has(flight.id)).reduce((sum: number, flight: { distance_nm: number }) => sum + Number(flight.distance_nm), 0);
-    expect(expected).toBeGreaterThan(0);
+    expect(result.data.year).toBe(Math.max(2027, Number(chapterDate().slice(0, 4))));
+    const flights = await rows(`flyboard_year_distance_flights?year=eq.${result.data.year}&select=distance_nm`);
+    const expected = flights.reduce((sum: number, flight: { distance_nm: number }) => sum + Number(flight.distance_nm), 0);
     expect(Number(result.data.distance_nm)).toBeCloseTo(expected, 2);
     expect(result.data.stops.map((stop: { name: string }) => stop.name)).toEqual(["Harvey Field", "Oshkosh", "Goose Bay", "Narsarsuaq", "Reykjavik", "Wick", "Friedrichshafen", "Athens", "Dubai", "Mumbai", "Bangkok", "Tokyo", "Anchorage", "Harvey Field"]);
   });
-  it("uses permanent journey miles rather than a recent flight sum", async () => {
+  it("keeps annual miles independent of member launch and legacy lifetime miles", async () => {
     const [config] = await rows("flyboard_config?singleton=eq.true");
     const [totals] = await rows("flyboard_chapter_totals?singleton=eq.true");
+    const expected = Number((await request("rpc/flyboard_journey", {})).data.distance_nm);
     try {
       await patch("flyboard_config?singleton=eq.true", { member_launch_date: chapterDate() });
       await patch("flyboard_chapter_totals?singleton=eq.true", { journey_distance_nm: 9999 });
-      expect(Number((await request("rpc/flyboard_journey", {})).data.distance_nm)).toBe(9999);
+      expect(Number((await request("rpc/flyboard_journey", {})).data.distance_nm)).toBe(expected);
       await patch("flyboard_config?singleton=eq.true", { member_launch_date: dateAgo(-1) });
-      expect(Number((await request("rpc/flyboard_journey", {})).data.distance_nm)).toBe(9999);
+      expect(Number((await request("rpc/flyboard_journey", {})).data.distance_nm)).toBe(expected);
     } finally {
       await patch("flyboard_config?singleton=eq.true", { member_launch_date: config.member_launch_date });
       await patch("flyboard_chapter_totals?singleton=eq.true", { journey_distance_nm: totals.journey_distance_nm });

@@ -8,12 +8,6 @@ import { Patch } from "./Patch";
 type JacketData = { mine: FlyboardPatch[]; chapter: FlyboardPatch[] };
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5";
 
-/** Of the journey stops still ahead, only the next one is outlined; the rest appear as the chapter gets there. */
-function nextStopOnly(patches: FlyboardPatch[]) {
-  const next = patches.find((patch) => patch.tier < 1 && patch.id.startsWith("journey-leg-"));
-  return patches.filter((patch) => patch.tier > 0 || !patch.id.startsWith("journey-leg-") || patch === next);
-}
-
 function Jacket({ title, note, patches, empty }: { title: string; note: string; patches: FlyboardPatch[]; empty: string }) {
   const earned = patches.filter((patch) => patch.tier > 0);
   const id = `flyboard-jacket-${title.toLowerCase().replace(/\s+/g, "-")}`;
@@ -41,7 +35,7 @@ export function Jackets() {
     <p className="max-w-3xl text-base text-muted-foreground">Patches are stitched on for good. A chalk outline is one still to earn.</p>
     {isLoading ? <p className="text-base text-muted-foreground">Loading jackets…</p> : error || !data ? <p role="alert" className="text-base text-destructive">Jackets could not be loaded. Please try again.</p> : <>
       <Jacket title="Your jacket" note="Patches you have earned, with the ones still out there." patches={data.mine} empty="No patches yet. Add a tail number or a rental flight to earn your first." />
-      <div className="border-t-[0.5px] pt-5"><Jacket title="Chapter jacket" note="Patches the chapter has earned together." patches={nextStopOnly(data.chapter)} empty="The chapter's first patch is still out there." /></div>
+      <div className="border-t-[0.5px] pt-5"><Jacket title="Chapter jacket" note="Patches the chapter has earned together. Each yearly Distance Badge records that year's farthest journey stop." patches={data.chapter} empty="The chapter's first patch is still out there. Yearly distance badges start in 2027." /></div>
     </>}
   </FlyboardSection>;
 }

@@ -45,3 +45,6 @@
 - [x] Connect Flyboard chart and Lately with 7/30/60/90-day filtering, personal scope, and permanent all-time stats; 20 regression tests, rollback-only database checks, and real desktop/mobile route/count/reload checks passed.
 
 - [x] Show all-time visited airports only in Ask a member, with visible member-count dots; 15 tests, rollback-only access/count checks, and desktop/tablet/phone interaction passed.
+
+- [x] Replace lifetime journey-stop patches with one permanent distance badge per calendar year, starting 2027; rollback-only database checks passed.
+- [x] Reset Chapter miles annually; verify year boundaries, retention, rental corrections, 40 rule tests and desktop/mobile display (future-year browser response simulated).

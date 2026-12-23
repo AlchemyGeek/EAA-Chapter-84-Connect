@@ -2,9 +2,9 @@ import { FlyboardSection } from "./FlyboardSection";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Globe2, Plane } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { journeyPosition, type JourneyStop } from "@/lib/flyboard/journey";
+import { annualJourneyPosition, type JourneyStop } from "@/lib/flyboard/journey";
 
-type JourneyData = { distance_nm: number; stops: JourneyStop[] };
+type JourneyData = { year: number; distance_nm: number; stops: JourneyStop[] };
 const miles = (value: number) => Math.round(value).toLocaleString();
 
 export function ChapterJourney() {
@@ -16,12 +16,13 @@ export function ChapterJourney() {
       return data as unknown as JourneyData;
     },
   });
-  const journey = data ? journeyPosition(data.stops, Number(data.distance_nm)) : null;
+  const journey = data ? annualJourneyPosition(data.stops, Number(data.distance_nm)) : null;
   return <FlyboardSection label="Chapter miles" heading={
-      <h2 className="flex items-center gap-2 text-lg font-semibold"><Globe2 className="h-5 w-5 shrink-0 text-secondary" />Chapter miles{journey ? `: next stop, ${journey.to.name}` : ""}</h2>
-    } actions={journey && <p className="text-base font-medium text-secondary">Lap {journey.lap} · {miles(journey.total)} nm together</p>}>
+      <h2 className="flex items-center gap-2 text-lg font-semibold"><Globe2 className="h-5 w-5 shrink-0 text-secondary" />{data ? `${data.year} Chapter miles` : "Chapter miles"}{journey ? journey.finished ? ": world route complete" : `: next stop, ${journey.to.name}` : ""}</h2>
+    } actions={journey && <p className="text-base font-medium text-secondary">{miles(journey.total)} nm together in {data.year}</p>}>
     {isLoading ? <p className="text-base text-muted-foreground">Loading chapter miles…</p> : error ? <p role="alert" className="text-base text-destructive">Chapter miles could not be loaded. Please try again.</p> : journey ? <>
-      <p className="max-w-3xl text-base text-muted-foreground">Every mile any member flies is added to one chapter total. The plane shows how far that total would have carried us.</p>
+      <p className="max-w-3xl text-base text-muted-foreground">Recorded chapter miles from January 1 through December 31 count toward the {data.year} Distance Badge. We start fresh at Harvey Field each January 1; earlier years’ badges stay on the chapter jacket.</p>
+      {data.year === 2027 && new Date().getFullYear() < 2027 && <p className="text-base font-medium text-secondary">Our first yearly journey starts January 1, 2027. Earlier flights stay in your flight history.</p>}
       <div className="grid grid-cols-2 gap-4 text-base">
         <div className="min-w-0"><p className="break-words font-semibold">{journey.from.name}</p><p className="text-muted-foreground">{miles(journey.flown)} nm on this leg</p></div>
         <div className="min-w-0 text-right"><p className="break-words font-semibold">{journey.to.name}</p><p className="text-muted-foreground">{miles(journey.toGo)} nm to go</p></div>

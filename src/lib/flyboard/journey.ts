@@ -2,6 +2,18 @@ import { haversineNm, type GeoPoint } from "./geo";
 
 export type JourneyStop = GeoPoint & { name: string; position: number };
 
+/** Annual distance journeys finish at home rather than wrapping past a year's farthest stop. */
+export function annualJourneyPosition(stops: JourneyStop[], miles: number) {
+  const journey = journeyPosition(stops, miles);
+  if (!journey) return null;
+  if (journey.total < journey.lapDistance) return { ...journey, finished: false };
+  const ordered = [...stops].sort((a, b) => a.position - b.position);
+  const from = ordered[ordered.length - 2];
+  const to = ordered[ordered.length - 1];
+  const distance = haversineNm(from, to);
+  return { ...journey, from, to, distance, flown: distance, toGo: 0, fraction: 1, lap: 1, completed: ordered.slice(1), finished: true };
+}
+
 export function journeyPosition(stops: JourneyStop[], miles: number) {
   const ordered = [...stops].sort((a, b) => a.position - b.position);
   const legs = ordered.slice(1).map((to, index) => ({ from: ordered[index], to, distance: haversineNm(ordered[index], to) }));

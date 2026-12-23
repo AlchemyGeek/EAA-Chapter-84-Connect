@@ -1370,6 +1370,31 @@ export type Database = {
         }
         Relationships: []
       }
+      flyboard_year_distance_flights: {
+        Row: {
+          distance_nm: number
+          flight_date: string
+          flight_id: string
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          distance_nm: number
+          flight_date: string
+          flight_id: string
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          distance_nm?: number
+          flight_date?: string
+          flight_id?: string
+          updated_at?: string
+          year?: number
+        }
+        Relationships: []
+      }
       hangar_talk_member_tags: {
         Row: {
           created_at: string
@@ -2787,6 +2812,10 @@ export type Database = {
           registration: string
           taken: boolean
         }[]
+      }
+      flyboard_sync_distance_badge: {
+        Args: { _year: number }
+        Returns: undefined
       }
       flyboard_sync_participation: {
         Args: { _correct?: boolean; _flight: string }
