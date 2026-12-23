@@ -309,6 +309,13 @@
       "when": 1797982844268,
       "tag": "0043_optimize_flyboard_welcome_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798052959851,
+      "tag": "0044_flyboard_activity_period_and_all_time",
+      "breakpoints": true
     }
   ]
 }

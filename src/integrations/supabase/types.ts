@@ -2590,6 +2590,14 @@ export type Database = {
         Args: { _days?: number; _include_examples?: boolean }
         Returns: Json
       }
+      flyboard_activity_summary: {
+        Args: {
+          _days?: number
+          _include_examples?: boolean
+          _my_flights_only?: boolean
+        }
+        Returns: Json
+      }
       flyboard_attribute_flight: {
         Args: { _flight_id: string; _member_key_id: number }
         Returns: undefined

@@ -14,7 +14,7 @@ import { ProviderStatus } from "@/components/flyboard/ProviderStatus";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { flightPath } from "@/lib/flyboard/flightPaths";
-import { DEFAULT_MY_FLIGHTS_ONLY, flightsInScope } from "@/lib/flyboard/flightVisibility";
+import { DEFAULT_MY_FLIGHTS_ONLY, FLIGHT_PERIODS, flightPeriod, flightsInPeriod, flightsInScope } from "@/lib/flyboard/flightVisibility";
 import { FieldVisitors } from "@/components/flyboard/FieldVisitors";
 import { FlightClaims } from "@/components/flyboard/FlightClaims";
 import { AircraftSettings } from "@/components/flyboard/AircraftSettings";
@@ -36,7 +36,10 @@ export default function Flyboard() {
   const [search, setSearch] = useState("");
   const [selectedAirport, setSelectedAirport] = useState<FlyboardAirport | null>(null);
   const [showExamples, setShowExamples] = useState(false);
-  const [myFlightsOnly, setMyFlightsOnly] = useState(DEFAULT_MY_FLIGHTS_ONLY);
+  const myFlightsOnly = params.get("mine") === "true" || DEFAULT_MY_FLIGHTS_ONLY;
+  const days = flightPeriod(params.get("days"));
+  const setFilter = (key: string, value: string) => setParams((previous) => { const next = new URLSearchParams(previous); next.set(key, value); return next; });
+  const setMyFlightsOnly = (value: boolean) => setFilter("mine", String(value));
 
   const { data: member } = useQuery({
     queryKey: ["flyboard-member", user?.email],
@@ -64,9 +67,13 @@ export default function Flyboard() {
     queryKey: ["flyboard-routes"],
     enabled: isOfficerOrAbove,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("flyboard_chart_flights");
-      if (error) throw error;
-      return data ?? [];
+      const rows: { id: string; departure_field: string; arrival_field: string; flight_date: string; own: boolean; example: boolean; track_points: unknown }[] = [];
+      for (;;) {
+        const { data, error } = await supabase.rpc("flyboard_chart_flights").range(rows.length, rows.length + 499);
+        if (error) throw error;
+        if (!data?.length) return rows;
+        rows.push(...data);
+      }
     },
   });
 
@@ -91,10 +98,9 @@ export default function Flyboard() {
   }, [airports, member?.key_id, routeRows]);
 
   const welcomeRoutes = useMemo(() => {
-    const cutoff = new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 10);
-    return routes.filter((route) => route.own && !route.example && route.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date));
+    return flightsInPeriod(routes, 30).filter((route) => route.own && !route.example).sort((a, b) => a.date.localeCompare(b.date));
   }, [routes]);
-  const scopedRoutes = useMemo(() => flightsInScope(routes, myFlightsOnly), [routes, myFlightsOnly]);
+  const scopedRoutes = useMemo(() => flightsInPeriod(flightsInScope(routes, myFlightsOnly), days), [routes, myFlightsOnly, days]);
   const displayedRoutes = useMemo(() => scopedRoutes.filter((route) => showExamples || !route.example), [scopedRoutes, showExamples]);
   const exampleCount = scopedRoutes.filter((route) => route.example).length;
   const realCount = scopedRoutes.length - exampleCount;
@@ -109,7 +115,7 @@ export default function Flyboard() {
     return [...fields.values()];
   }, [airports, displayedRoutes]);
 
-  const adviceRoutes = useMemo(() => routes.filter((route) => !route.example), [routes]);
+  const adviceRoutes = useMemo(() => flightsInPeriod(routes, 90).filter((route) => !route.example), [routes]);
   const adviceAirports = useMemo(() => {
     const fields = new Map(airports.map((airport) => [airport.ident, airport]));
     for (const route of adviceRoutes) {
@@ -193,6 +199,11 @@ export default function Flyboard() {
         </div>
         {airportsError && <p className="text-base text-destructive" role="alert">The fields could not be loaded. Please try again.</p>}
         {flightsError && <p className="text-base text-destructive" role="alert">Flights could not be loaded. Please try again.</p>}
+        <Tabs value={String(days)} onValueChange={(value) => setFilter("days", value)}>
+          <TabsList aria-label="Flying period" className="grid h-auto w-full grid-cols-4 p-1 sm:w-auto sm:inline-flex">
+            {FLIGHT_PERIODS.map((period) => <TabsTrigger key={period} value={String(period)} className="min-h-[44px] px-2 text-base shadow-none sm:px-4 data-[state=active]:shadow-none">{period} days</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
         <div className="flex min-h-[44px] items-center gap-3">
           <Switch id="flyboard-my-flights" checked={myFlightsOnly} onCheckedChange={setMyFlightsOnly} />
           <Label htmlFor="flyboard-my-flights" className="flex min-h-[44px] cursor-pointer items-center text-base">My flights only</Label>
@@ -207,10 +218,10 @@ export default function Flyboard() {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 text-base">
-          <p className="text-muted-foreground" aria-live="polite">{realCount} {myFlightsOnly ? "of your recorded flights" : "recorded flights"}{exampleCount > 0 ? ` · ${exampleCount} example flights ${showExamples ? "shown" : "hidden"}` : ""}</p>
+          <p className="text-muted-foreground" aria-live="polite">{realCount} {myFlightsOnly ? "of your recorded flights" : "recorded flights"} in the last {days} days{exampleCount > 0 ? ` · ${exampleCount} example flights ${showExamples ? "shown" : "hidden"}` : ""}</p>
           {exampleCount > 0 && <div className="flex min-h-[44px] items-center gap-3"><Label htmlFor="flyboard-examples" className="text-base">Show example flights</Label><Switch id="flyboard-examples" checked={showExamples} onCheckedChange={setShowExamples} /></div>}
         </div>
-        {myFlightsOnly && realCount === 0 && !flightsError && <p className="text-base text-muted-foreground">You have no recorded flights on the chart in the last 90 days.</p>}
+        {myFlightsOnly && realCount === 0 && !flightsError && <p className="text-base text-muted-foreground">You have no recorded flights on the chart in the last {days} days.</p>}
         {unavailablePaths > 0 && <p className="text-base text-muted-foreground">Recorded path unavailable for {unavailablePaths} {unavailablePaths === 1 ? "flight" : "flights"}.</p>}
         <div className="flex flex-wrap items-center justify-between gap-2 text-base text-muted-foreground">
           <p>{lastUpdate?.provider === "example" ? "Example data" : lastUpdate?.completed_at ? `Last updated ${new Date(lastUpdate.completed_at).toLocaleDateString()}` : "The chart is blank. The first flight draws the first line."}</p>
@@ -219,7 +230,7 @@ export default function Flyboard() {
         {lastUpdate?.provider === "flyitaly" && <p className="text-base text-muted-foreground">Flight data: <a href="https://flyitalyadsb.com" target="_blank" rel="noreferrer" className="underline">FlyItalyADSB</a>, CC BY-SA 4.0</p>}
       </section>
 
-          <Lately includeExamples={showExamples} />
+          <Lately days={days} myFlightsOnly={myFlightsOnly} includeExamples={showExamples} />
           <ChapterJourney />
         </TabsContent>
         <TabsContent value="badges" className="space-y-5">

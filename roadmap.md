@@ -41,3 +41,5 @@
 - [x] Replace welcome labels with advice/aircraft action paths and place map hints below both maps; desktop/mobile actions and dismissal checks passed.
 
 - [x] Give welcome banner four informative cards without action buttons; matching Flight chart, Badges & jackets, Aircraft & logging, Ask a member order verified on desktop/mobile; dismissal tests passed.
+
+- [x] Connect Flyboard chart and Lately with 7/30/60/90-day filtering, personal scope, and permanent all-time stats; 20 regression tests, rollback-only database checks, and real desktop/mobile route/count/reload checks passed.
