@@ -10,6 +10,7 @@ export type FlyboardAirport = {
   passport_region: string | null;
   is_passport: boolean;
   is_washington: boolean;
+  member_count?: number;
 };
 
 export type FlyboardRoute = {

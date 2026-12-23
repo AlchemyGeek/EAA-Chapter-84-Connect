@@ -115,16 +115,19 @@ export default function Flyboard() {
     return [...fields.values()];
   }, [airports, displayedRoutes]);
 
-  const adviceRoutes = useMemo(() => flightsInPeriod(routes, 90).filter((route) => !route.example), [routes]);
-  const adviceAirports = useMemo(() => {
-    const fields = new Map(airports.map((airport) => [airport.ident, airport]));
-    for (const route of adviceRoutes) {
-      if (route.from) fields.set(route.from.ident, route.from);
-      if (route.to) fields.set(route.to.ident, route.to);
-    }
-    if (selectedAirport) fields.set(selectedAirport.ident, selectedAirport);
-    return [...fields.values()];
-  }, [airports, adviceRoutes, selectedAirport]);
+  const { data: adviceAirports = [], isLoading: visitsLoading, error: visitsError } = useQuery<FlyboardAirport[]>({
+    queryKey: ["flyboard-visited-airports"],
+    enabled: isOfficerOrAbove && tab === "advice",
+    queryFn: async () => {
+      const rows: FlyboardAirport[] = [];
+      for (;;) {
+        const { data, error } = await supabase.rpc("flyboard_visited_airports").range(rows.length, rows.length + 499);
+        if (error) throw error;
+        if (!data?.length) return rows;
+        rows.push(...data.map((airport) => ({ ...airport, elevation_ft: null, state: null, public_use: true, runway_surface: null, passport_region: null, is_passport: false, is_washington: false })));
+      }
+    },
+  });
 
   const matches = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -184,9 +187,10 @@ export default function Flyboard() {
             <p className="text-base text-muted-foreground">Search anywhere in the airport list, or tap an airport dot on the map to find members to ask.</p>
           </section>
           {selectedAirport && <FieldVisitors key={selectedAirport.ident} airport={selectedAirport} onClose={() => setSelectedAirport(null)} />}
-          {airportsError && <p role="alert" className="text-base text-destructive">The fields could not be loaded. Please try again.</p>}
-          {flightsError && <p role="alert" className="text-base text-destructive">Flights could not be loaded. Please try again.</p>}
-          <FlyboardMap airports={adviceAirports} routes={adviceRoutes} selectedAirport={selectedAirport} onAirportSelect={chooseAirport} />
+          {visitsLoading && <p role="status" className="text-base text-muted-foreground">Loading all-time airport visits…</p>}
+          {visitsError && <p role="alert" className="text-base text-destructive">Airport visits could not be loaded. Please try again.</p>}
+          {!visitsLoading && !visitsError && <p className="text-base text-muted-foreground">{adviceAirports.length ? `${adviceAirports.length} airports visited since tracking began. Larger dots mean more members have been there.` : "No member airport visits have been recorded yet. You can still search an airport and ask on Hangar Talk."}</p>}
+          <FlyboardMap airports={adviceAirports} visitsOnly selectedAirport={selectedAirport} onAirportSelect={chooseAirport} />
         </TabsContent>
         <TabsContent value="chart" className="space-y-5">
           {member && <WelcomeMoment keyId={member.key_id} routes={welcomeRoutes} airports={mapAirports} />}

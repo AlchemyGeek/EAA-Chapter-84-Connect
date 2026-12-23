@@ -2804,6 +2804,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      flyboard_visited_airports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ident: string
+          latitude: number
+          longitude: number
+          member_count: number
+          name: string
+        }[]
+      }
       flyboard_welcome: { Args: Record<PropertyKey, never>; Returns: Json }
       flyboard_welcome_done: {
         Args: Record<PropertyKey, never>

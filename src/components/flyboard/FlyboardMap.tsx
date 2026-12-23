@@ -88,7 +88,7 @@ function ZoomLabels({ onChange }: { onChange: (show: boolean) => void }) {
   return null;
 }
 
-function ViewControls({ routes }: { routes: FlyboardRoute[] }) {
+function ViewControls({ routes, airports, visitsOnly }: { routes: FlyboardRoute[]; airports: FlyboardAirport[]; visitsOnly: boolean }) {
   const map = useMap();
   const controls = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -96,11 +96,12 @@ function ViewControls({ routes }: { routes: FlyboardRoute[] }) {
     DomEvent.disableClickPropagation(controls.current);
     DomEvent.disableScrollPropagation(controls.current);
   }, []);
-  const positions = routes.flatMap((route) => [
+  const positions = (visitsOnly ? airports.map((airport) => [airport.latitude, airport.longitude] as [number, number]) : routes.flatMap((route) => [
     ...route.positions,
     ...(route.from ? [[route.from.latitude, route.from.longitude] as [number, number]] : []),
     ...(route.to ? [[route.to.latitude, route.to.longitude] as [number, number]] : []),
-  ]).filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
+  ])).filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180);
+  const fitLabel = visitsOnly ? "Fit all visited airports" : "Fit all shown flights";
   const fit = (points: [number, number][]) => {
     if (!points.length) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -109,8 +110,8 @@ function ViewControls({ routes }: { routes: FlyboardRoute[] }) {
   return <div ref={controls} role="group" aria-label="Map view controls" className="absolute right-3 top-3 z-[500] flex gap-2">
     <TooltipProvider>
       <ControlTooltip>
-        <TooltipTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Fit all shown flights" disabled={!positions.length} onClick={() => fit(positions)} className="h-11 w-11 bg-background shadow-none"><Scan className="h-5 w-5" /></Button></TooltipTrigger>
-        <TooltipContent side="bottom" className="z-[600] text-base shadow-none">Fit all shown flights</TooltipContent>
+        <TooltipTrigger asChild><Button type="button" variant="outline" size="icon" aria-label={fitLabel} disabled={!positions.length} onClick={() => fit(positions)} className="h-11 w-11 bg-background shadow-none"><Scan className="h-5 w-5" /></Button></TooltipTrigger>
+        <TooltipContent side="bottom" className="z-[600] text-base shadow-none">{fitLabel}</TooltipContent>
       </ControlTooltip>
       <ControlTooltip>
         <TooltipTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Focus on Washington state" onClick={() => fit([[45.54, -124.85], [49.05, -116.91]])} className="h-11 w-11 bg-background shadow-none"><Map className="h-5 w-5" /></Button></TooltipTrigger>
@@ -125,9 +126,14 @@ type Props = {
   routes?: FlyboardRoute[];
   selectedAirport?: FlyboardAirport | null;
   onAirportSelect: (airport: FlyboardAirport) => void;
+  visitsOnly?: boolean;
 };
 
-export function FlyboardMap({ airports, routes = [], selectedAirport = null, onAirportSelect }: Props) {
+export function visitorDotRadius(count: number) {
+  return Math.min(24, 9 * Math.sqrt(Math.max(1, count)));
+}
+
+export function FlyboardMap({ airports, routes = [], selectedAirport = null, onAirportSelect, visitsOnly = false }: Props) {
   const [simpleMap, setSimpleMap] = useState(false);
   // A stable callback keeps ordinary marker/data updates from recreating the renderer.
   const useSimpleMap = useRef(() => setSimpleMap(true)).current;
@@ -150,30 +156,32 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
         <MapResize />
         <MapFocus airport={selectedAirport} />
         <ZoomLabels onChange={setShowLabels} />
-        <ViewControls routes={routes} />
+        <ViewControls routes={routes} airports={airports} visitsOnly={visitsOnly} />
         {airports.map((airport) => {
           const isVisited = visited.has(airport.ident);
           return (
             <CircleMarker
               key={airport.ident}
+              className={visitsOnly ? "flyboard-visitor-dot" : undefined}
               center={[airport.latitude, airport.longitude]}
-              radius={isVisited ? 5 : 4}
+              radius={visitsOnly ? visitorDotRadius(airport.member_count ?? 1) : isVisited ? 5 : 4}
               pathOptions={{
-                color: isVisited ? "hsl(var(--accent))" : "hsl(var(--muted-foreground))",
-                fillColor: isVisited ? "hsl(var(--accent))" : "hsl(var(--primary))",
-                fillOpacity: isVisited ? 1 : 0.75,
-                weight: 1.5,
+                color: visitsOnly ? "hsl(var(--background))" : isVisited ? "hsl(var(--accent))" : "hsl(var(--muted-foreground))",
+                fillColor: visitsOnly ? "hsl(var(--primary))" : isVisited ? "hsl(var(--accent))" : "hsl(var(--primary))",
+                fillOpacity: visitsOnly || isVisited ? 1 : 0.75,
+                weight: visitsOnly ? 3 : 1.5,
               }}
               eventHandlers={{ click: () => onAirportSelect(airport), mouseover: () => setHoveredAirport(airport.ident), mouseout: () => setHoveredAirport(null) }}
             >
               <Tooltip permanent={showLabels || airport.ident === "S43"} direction="top" offset={[0, -4]} className="flyboard-field-label">
                 <div>{airport.ident}</div>
+                {visitsOnly && <div>{airport.member_count} {airport.member_count === 1 ? "member has" : "members have"} been here · All time</div>}
                 {(hoveredAirport === airport.ident || (!showLabels && airport.ident !== "S43")) && <div>Tap to find members who’ve been here</div>}
               </Tooltip>
             </CircleMarker>
           );
         })}
-        {routes.filter((route) => route.positions.length >= 2).map((route) => (
+        {!visitsOnly && routes.filter((route) => route.positions.length >= 2).map((route) => (
           <Polyline
             key={route.id}
             className={route.example ? "flyboard-route flyboard-route--example" : "flyboard-route"}
@@ -196,6 +204,10 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
         <span className="pointer-events-auto">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="underline">OpenFreeMap</a></span>
       </div>
     </div>
+      {visitsOnly && <div aria-label="Airport visitor legend" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted-foreground">
+        <span>Members who have visited · All time</span>
+        {[1, 3, 7].map((count) => <span key={count} className="flex min-h-11 items-center gap-2"><span aria-hidden="true" className="shrink-0 rounded-full border-[3px] border-background bg-primary" style={{ width: visitorDotRadius(count) * 2, height: visitorDotRadius(count) * 2 }} />{count} {count === 1 ? "member" : "members"}</span>)}
+      </div>}
       {simpleMap && <div role="status" className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
         <span>Using a simpler map while the detailed map is unavailable.</span>
         <Button type="button" variant="outline" className="min-h-11 shadow-none" onClick={() => setSimpleMap(false)}>Retry detailed map</Button>

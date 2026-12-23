@@ -316,6 +316,13 @@
       "when": 1798052959851,
       "tag": "0044_flyboard_activity_period_and_all_time",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798053656304,
+      "tag": "0045_flyboard_visited_airports",
+      "breakpoints": true
     }
   ]
 }
