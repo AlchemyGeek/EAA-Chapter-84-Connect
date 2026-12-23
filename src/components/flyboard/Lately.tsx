@@ -1,23 +1,28 @@
 import { FlyboardSection } from "./FlyboardSection";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock3, MapPin, Navigation, Plane, Users } from "lucide-react";
+import { Clock3, MapPin, Plane, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { PatchEmblem } from "./PatchEmblem";
 
 type Moment = { kind: "crossed_paths" | "new_ink" | "back_in_air" | "farthest"; date: string; field: string | null; field_name: string | null; names: string[]; distance_nm: number | null };
 type Totals = { flights: number; hours: number; fields: number; members: number };
 type Activity = { all_time: Totals; days: number; include_examples: boolean; flights: number; hours: number; fields: number; members: number; moments: Moment[] };
 const titles = { crossed_paths: "Crossed paths", new_ink: "New ink", back_in_air: "Back in the air", farthest: "Farthest from home" };
-const momentIcons = { crossed_paths: Users, new_ink: MapPin, back_in_air: Plane, farthest: Navigation };
+const momentEmblems = {
+  crossed_paths: { emblem: "handshake", color: "berry", tier: 1 },
+  new_ink: { emblem: "pen", color: "forest", tier: 1 },
+  back_in_air: { emblem: "sunrise", color: "sunset", tier: 1 },
+  farthest: { emblem: "compass", color: "sky", tier: 1 },
+};
 
 function MomentBadge({ moment }: { moment: Moment }) {
   const [open, setOpen] = useState(false);
-  const Icon = momentIcons[moment.kind];
   return <Tooltip open={open} onOpenChange={setOpen}>
     <TooltipTrigger asChild>
-      <button type="button" aria-label={titles[moment.kind]} onClick={() => setOpen((value) => !value)} className="flex h-11 w-11 items-center justify-center rounded-full border-[0.5px] border-secondary/40 bg-secondary/10 text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-        <Icon className="h-6 w-6" aria-hidden="true" />
+      <button type="button" aria-label={titles[moment.kind]} onClick={() => setOpen((value) => !value)} className="flex h-20 w-20 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <PatchEmblem patch={momentEmblems[moment.kind]} />
       </button>
     </TooltipTrigger>
     <TooltipContent side="top" align="start" className="max-w-[min(22rem,calc(100vw-2rem))] space-y-1 whitespace-normal p-3 text-base shadow-none">
