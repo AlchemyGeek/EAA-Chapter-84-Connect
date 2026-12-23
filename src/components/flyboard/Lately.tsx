@@ -20,7 +20,7 @@ function MomentBadge({ moment }: { moment: Moment }) {
         <Icon className="h-6 w-6" aria-hidden="true" />
       </button>
     </TooltipTrigger>
-    <TooltipContent side="top" className="max-w-[min(22rem,calc(100vw-2rem))] space-y-1 whitespace-normal p-3 text-base shadow-none">
+    <TooltipContent side="top" align="start" className="max-w-[min(22rem,calc(100vw-2rem))] space-y-1 whitespace-normal p-3 text-base shadow-none">
       <p className="font-semibold">{titles[moment.kind]}</p>
       <p>{momentText(moment)}</p>
       <p className="text-muted-foreground">{new Date(`${moment.date}T12:00:00`).toLocaleDateString()}</p>
