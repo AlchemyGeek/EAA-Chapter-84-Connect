@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleMarker, MapContainer, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { DomEvent } from "leaflet";
 import { Map, Scan, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,58 @@ import type { FlyboardAirport, FlyboardRoute } from "./types";
 
 setWorkerUrl(maplibreWorker);
 
-function ColoredBasemap() {
+export function ColoredBasemap({ onFailure }: { onFailure: () => void }) {
   const map = useMap();
   useEffect(() => {
-    const layer = maplibreGL({ style: "https://tiles.openfreemap.org/styles/liberty" });
-    layer.addTo(map);
+    let layer: ReturnType<typeof maplibreGL> | undefined;
+    let renderer: ReturnType<ReturnType<typeof maplibreGL>["getMaplibreMap"]> | undefined;
+    let canvas: HTMLCanvasElement | undefined;
+    let active = true;
+    const fail = () => { if (active) onFailure(); };
+    try {
+      layer = maplibreGL({ style: "https://tiles.openfreemap.org/styles/liberty" });
+      layer.addTo(map);
+      renderer = layer.getMaplibreMap();
+      canvas = layer.getCanvas();
+      renderer.on("error", fail);
+      canvas.addEventListener("webglcontextlost", fail);
+    } catch {
+      fail();
+    }
     return () => {
-      if (map.hasLayer(layer)) map.removeLayer(layer);
+      active = false;
+      if (layer) {
+        renderer?.off("error", fail);
+        canvas?.removeEventListener("webglcontextlost", fail);
+        if (map.hasLayer(layer)) map.removeLayer(layer);
+      }
+    };
+  }, [map, onFailure]);
+  return null;
+}
+
+function MapResize() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    let frame = 0;
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (container.clientWidth && container.clientHeight) map.invalidateSize({ pan: false });
+      });
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    const visible = () => { if (!document.hidden) resize(); };
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("pageshow", resize);
+    resize();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("pageshow", resize);
     };
   }, [map]);
   return null;
@@ -83,6 +128,9 @@ type Props = {
 };
 
 export function FlyboardMap({ airports, routes = [], selectedAirport = null, onAirportSelect }: Props) {
+  const [simpleMap, setSimpleMap] = useState(false);
+  // A stable callback keeps ordinary marker/data updates from recreating the renderer.
+  const useSimpleMap = useRef(() => setSimpleMap(true)).current;
   const [showLabels, setShowLabels] = useState(false);
   const [hoveredAirport, setHoveredAirport] = useState<string | null>(null);
   const visited = new Set(routes.flatMap((route) => [route.from?.ident, route.to?.ident].filter(Boolean)));
@@ -98,7 +146,8 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
         attributionControl={false}
         className="h-full w-full"
       >
-        <ColoredBasemap />
+        {simpleMap ? <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} /> : <ColoredBasemap onFailure={useSimpleMap} />}
+        <MapResize />
         <MapFocus airport={selectedAirport} />
         <ZoomLabels onChange={setShowLabels} />
         <ViewControls routes={routes} />
@@ -147,6 +196,10 @@ export function FlyboardMap({ airports, routes = [], selectedAirport = null, onA
         <span className="pointer-events-auto">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="underline">OpenFreeMap</a></span>
       </div>
     </div>
+      {simpleMap && <div role="status" className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+        <span>Using a simpler map while the detailed map is unavailable.</span>
+        <Button type="button" variant="outline" className="min-h-11 shadow-none" onClick={() => setSimpleMap(false)}>Retry detailed map</Button>
+      </div>}
       <p className="flex items-start gap-2 text-base leading-snug text-muted-foreground">
         <MessageCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>Tap an airport dot to find members who’ve been there.</span>
