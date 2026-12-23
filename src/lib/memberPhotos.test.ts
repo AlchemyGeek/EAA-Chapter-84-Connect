@@ -16,8 +16,16 @@ describe("hero picture", () => {
     expect(pickHeroPhoto([])).toBeNull();
   });
 
+  it("is absent when the member explicitly removes it", () => {
+    expect(pickHeroPhoto([photo("a", 0), photo("b", 1, true)], true)).toBeNull();
+  });
+
   it("is left out of the other photos", () => {
     expect(otherPhotos([photo("a", 0), photo("b", 1, true), photo("c", 2)]).map((p) => p.id)).toEqual(["a", "c"]);
     expect(otherPhotos([photo("a", 0), photo("b", 1)]).map((p) => p.id)).toEqual(["b"]);
+  });
+
+  it("shows every photo in the gallery when the hero is removed", () => {
+    expect(otherPhotos([photo("a", 0), photo("b", 1, true)], true).map((p) => p.id)).toEqual(["a", "b"]);
   });
 });

@@ -50,7 +50,7 @@ export default function MemberProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("member_chapter_data")
-        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory")
+        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory, hero_image_removed")
         .eq("key_id", Number(keyId))
         .maybeSingle();
       if (error) throw error;
@@ -129,9 +129,10 @@ export default function MemberProfile() {
   const hasSharedContactInfo = !!(member.cell_phone || member.home_phone || address);
   const hasContactCard = !!(member.email || (contactVisible && hasSharedContactInfo));
   const hasAviationInfo = member.ratings || member.aircraft_owned || member.aircraft_project || member.aircraft_built;
-  const hero = pickHeroPhoto(images);
+  const heroImageRemoved = chapterData?.hero_image_removed ?? false;
+  const hero = pickHeroPhoto(images, heroImageRemoved);
   const heroUrl = hero?.signedUrl || "";
-  const galleryImages = heroUrl ? otherPhotos(images) : images;
+  const galleryImages = heroUrl ? otherPhotos(images, heroImageRemoved) : images;
 
   return (
     <div className="min-h-screen bg-background">

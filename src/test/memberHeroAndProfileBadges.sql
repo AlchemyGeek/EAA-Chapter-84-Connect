@@ -1,4 +1,4 @@
--- Self-rolling-back fixtures: one hero picture per member, and who may read a member's Flyboard badges.
+-- Self-rolling-back fixtures: one hero per member, explicit hero removal/restoration, and badge read access.
 DO $$
 DECLARE officer uuid; me integer:=990000061; shown integer:=990000062; hidden integer:=990000063; a uuid; b uuid; patch text; n integer;
 BEGIN
@@ -22,6 +22,7 @@ BEGIN
   IF patch IS NULL THEN RAISE EXCEPTION 'Pilot patch fixture required'; END IF;
   INSERT INTO public.flyboard_patch_awards(patch_id,member_key_id,tier,earned_on) VALUES(patch,me,1,current_date),(patch,shown,1,current_date),(patch,hidden,1,current_date);
   INSERT INTO public.flyboard_member_settings(key_id,show_name) VALUES(hidden,false);
+  INSERT INTO public.member_chapter_data(key_id,hero_image_removed,application_status,pending_roster_update) VALUES(shown,false,NULL,NULL);
 
   -- An officer sees members who show their name, not hidden ones.
   PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',officer,'role','authenticated')::text,true);
@@ -34,9 +35,19 @@ BEGIN
   IF jsonb_array_length(public.flyboard_profile_badges(me))<>1 THEN RAISE EXCEPTION 'FAIL member should see own badges'; END IF;
   IF jsonb_array_length(public.flyboard_profile_badges(shown))<>0 THEN RAISE EXCEPTION 'FAIL member saw another member''s badges'; END IF;
 
+  -- A member can explicitly remove their own hero, including a first-time preference row.
+  INSERT INTO public.member_chapter_data(key_id,hero_image_removed,application_status,pending_roster_update) VALUES(me,true,NULL,NULL);
+  IF NOT (SELECT hero_image_removed FROM public.member_chapter_data WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL member could not remove own hero'; END IF;
+
+  -- Choosing a hero again restores the banner and keeps exactly one choice.
+  UPDATE public.member_images SET is_hero=true WHERE id=a;
+  IF (SELECT hero_image_removed FROM public.member_chapter_data WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL choosing a hero did not restore it'; END IF;
+  SELECT count(*) INTO n FROM public.member_images WHERE key_id=me AND is_hero;
+  IF n<>1 OR NOT (SELECT is_hero FROM public.member_images WHERE id=a) THEN RAISE EXCEPTION 'FAIL restoring hero must keep one chosen photo'; END IF;
+
   -- Signed-out callers get nothing.
   PERFORM set_config('request.jwt.claims','{}',true);
   IF jsonb_array_length(public.flyboard_profile_badges(me))<>0 THEN RAISE EXCEPTION 'FAIL outsider saw badges'; END IF;
   IF has_function_privilege('anon','public.flyboard_profile_badges(integer)','EXECUTE') THEN RAISE EXCEPTION 'FAIL anonymous grant'; END IF;
-  RAISE EXCEPTION 'ALL CHECKS PASSED: single hero picture, officer/self badge access, hidden members and outsiders; fixtures rolled back';
+  RAISE EXCEPTION 'ALL CHECKS PASSED: single hero picture, explicit removal and restore, officer/self badge access, hidden members and outsiders; fixtures rolled back';
 END $$;

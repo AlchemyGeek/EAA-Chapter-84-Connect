@@ -1660,6 +1660,7 @@ export type Database = {
           chapter_payment_notes: string | null
           contact_visible_in_directory: boolean
           created_at: string
+          hero_image_removed: boolean
           hidden_from_directory: boolean
           id: string
           internal_notes: string | null
@@ -1677,6 +1678,7 @@ export type Database = {
           chapter_payment_notes?: string | null
           contact_visible_in_directory?: boolean
           created_at?: string
+          hero_image_removed?: boolean
           hidden_from_directory?: boolean
           id?: string
           internal_notes?: string | null
@@ -1693,6 +1695,7 @@ export type Database = {
           chapter_payment_notes?: string | null
           contact_visible_in_directory?: boolean
           created_at?: string
+          hero_image_removed?: boolean
           hidden_from_directory?: boolean
           id?: string
           internal_notes?: string | null

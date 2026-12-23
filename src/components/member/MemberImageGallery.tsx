@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Camera, Plus, Trash2, ChevronDown, Star } from "lucide-react";
+import { Camera, Plus, Trash2, ChevronDown, Star, ImageOff } from "lucide-react";
 import { pickHeroPhoto } from "@/lib/memberPhotos";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -56,6 +56,20 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
       return withUrls;
     },
   });
+
+  const { data: heroPreference, isLoading: heroPreferenceLoading } = useQuery({
+    queryKey: ["member-hero-preference", keyId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("member_chapter_data")
+        .select("hero_image_removed")
+        .eq("key_id", keyId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const heroImageRemoved = heroPreference?.hero_image_removed ?? false;
 
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -112,6 +126,9 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["member-images", keyId] });
       queryClient.invalidateQueries({ queryKey: ["directory-member-images"] });
+      queryClient.invalidateQueries({ queryKey: ["member-hero-preference", keyId] });
+      queryClient.invalidateQueries({ queryKey: ["directory-chapter-data", keyId] });
+      queryClient.invalidateQueries({ queryKey: ["member-chapter-data", keyId] });
       toast({ title: "Hero picture updated" });
     },
     onError: (err: any) => {
@@ -119,7 +136,31 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
     },
   });
 
-  const heroId = pickHeroPhoto(images)?.id;
+  const heroRemovalMutation = useMutation({
+    mutationFn: async (removed: boolean) => {
+      const query = supabase.from("member_chapter_data");
+      const { error } = heroPreference
+        ? await query.update({ hero_image_removed: removed }).eq("key_id", keyId)
+        : await query.insert({
+            key_id: keyId,
+            hero_image_removed: removed,
+            application_status: null,
+            pending_roster_update: null,
+          });
+      if (error) throw error;
+    },
+    onSuccess: (_, removed) => {
+      queryClient.invalidateQueries({ queryKey: ["member-hero-preference", keyId] });
+      queryClient.invalidateQueries({ queryKey: ["directory-chapter-data", keyId] });
+      queryClient.invalidateQueries({ queryKey: ["member-chapter-data", keyId] });
+      toast({ title: removed ? "Hero picture removed" : "Hero picture restored" });
+    },
+    onError: (err: any) => {
+      toast({ title: "Could not update hero picture", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const heroId = pickHeroPhoto(images, heroImageRemoved)?.id;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -141,7 +182,7 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
 
   const getImageUrl = (img: typeof images[number]) => img.signedUrl;
 
-  if (isLoading) return null;
+  if (isLoading || heroPreferenceLoading) return null;
   if (!editable && images.length === 0) return null;
 
 
@@ -219,11 +260,34 @@ export function MemberImageGallery({ keyId, editable = false }: MemberImageGalle
               )}
             </div>
 
+            {editable && images.length > 0 && (
+              <div className="mt-3 flex flex-col gap-3 border-t-[0.5px] pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-base text-muted-foreground">
+                  {heroImageRemoved
+                    ? "Your profile has no hero picture. Your photos are still kept."
+                    : "You can remove the banner without deleting any photos."}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-[44px] shrink-0 text-base"
+                  disabled={heroRemovalMutation.isPending || heroMutation.isPending}
+                  onClick={() => heroRemovalMutation.mutate(!heroImageRemoved)}
+                >
+                  {heroImageRemoved ? (
+                    <><Star className="mr-1.5 h-4 w-4" aria-hidden="true" /> Restore hero picture</>
+                  ) : (
+                    <><ImageOff className="mr-1.5 h-4 w-4" aria-hidden="true" /> Remove hero picture</>
+                  )}
+                </Button>
+              </div>
+            )}
+
             {editable && (
               <div className="text-xs text-muted-foreground mt-2 space-y-1">
                 <p>{images.length}/{MAX_IMAGES} photos · Max 5MB each</p>
                 <p>* Shown at the member's directory</p>
-                <p>The hero picture is the banner at the top of your profile. If you don't choose one, your first photo is used.</p>
+                <p>The hero picture is the banner at the top of your profile. Your first photo is used unless you choose another or explicitly remove it.</p>
               </div>
             )}
 
