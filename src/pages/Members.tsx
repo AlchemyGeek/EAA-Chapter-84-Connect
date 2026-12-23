@@ -1,4 +1,5 @@
 import { ALL_QUALIFICATION_TOKENS, matchesQualifications } from "@/lib/qualifications";
+import { AIRCRAFT_FILTERS, matchesAircraftFilters, type AircraftFilter } from "@/lib/aircraftFilters";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +19,8 @@ export default function Members() {
   const [search, setSearch] = useState("");
   const [showQuals, setShowQuals] = useState(false);
   const [selectedQuals, setSelectedQuals] = useState<string[]>([]);
+  const [showAircraft, setShowAircraft] = useState(false);
+  const [selectedAircraft, setSelectedAircraft] = useState<AircraftFilter[]>([]);
   const [roleOnly, setRoleOnly] = useState(false);
   const isMobile = useIsMobile();
   useTrackEngagement("directory_view");
@@ -81,6 +84,13 @@ export default function Members() {
       cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t],
     );
 
+  const toggleAircraft = (filter: AircraftFilter) =>
+    setSelectedAircraft((current) =>
+      current.includes(filter)
+        ? current.filter((item) => item !== filter)
+        : [...current, filter],
+    );
+
   const filtered = members.filter((m) => {
     // Exclude prospects from the directory even if they slip through the RPC
     if (m.member_type === "Prospect") return false;
@@ -104,7 +114,10 @@ export default function Members() {
     const qualMatch =
       selectedQuals.length === 0 ||
       (aviationVisible && matchesQualifications(m.ratings, selectedQuals));
-    return textMatch && roleMatch && qualMatch;
+    const aircraftMatch =
+      selectedAircraft.length === 0 ||
+      (aviationVisible && matchesAircraftFilters(m, selectedAircraft));
+    return textMatch && roleMatch && qualMatch && aircraftMatch;
   });
 
   return (
@@ -195,6 +208,72 @@ export default function Members() {
         )}
       </div>
 
+      <div
+        className={`rounded-md border bg-background ${
+          selectedAircraft.length ? "border-primary" : "border-border"
+        }`}
+      >
+        <button
+          type="button"
+          aria-expanded={showAircraft}
+          aria-controls="aircraft-filter-panel"
+          onClick={() => setShowAircraft((visible) => !visible)}
+          className="flex min-h-[44px] w-full items-center gap-2 px-3 text-left"
+        >
+          <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <span className="text-sm font-medium">Filter by aircraft</span>
+          {selectedAircraft.length > 0 && (
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+              {selectedAircraft.length} selected
+            </span>
+          )}
+          <ChevronDown
+            className={`ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
+              showAircraft ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {showAircraft && (
+          <div id="aircraft-filter-panel" className="border-t border-border px-3 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <p className="text-sm text-muted-foreground">
+                Tap one or more. Shows members who match any aircraft choice you pick.
+              </p>
+              {selectedAircraft.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedAircraft([])}
+                  className="min-h-[44px] px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {AIRCRAFT_FILTERS.map((filter) => {
+                const on = selectedAircraft.includes(filter.id);
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleAircraft(filter.id)}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-sm transition-colors ${
+                      on
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {on && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
       {isLoading ? (
         <p className="text-muted-foreground">Loading members...</p>
       ) : isMobile ? (
@@ -223,7 +302,7 @@ export default function Members() {
           ))}
           {filtered.length === 0 && (
             <p className="text-center text-muted-foreground py-8">
-              {search || selectedQuals.length
+              {search || selectedQuals.length || selectedAircraft.length
                 ? "No members match your search."
                 : "No members yet. Import a roster to get started."}
             </p>
@@ -263,7 +342,7 @@ export default function Members() {
               {filtered.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                    {search || selectedQuals.length
+                    {search || selectedQuals.length || selectedAircraft.length
                       ? "No members match your search."
                       : "No members yet. Import a roster to get started."}
                   </TableCell>
