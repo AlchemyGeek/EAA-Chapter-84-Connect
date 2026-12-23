@@ -199,14 +199,16 @@ export default function Flyboard() {
         </div>
         {airportsError && <p className="text-base text-destructive" role="alert">The fields could not be loaded. Please try again.</p>}
         {flightsError && <p className="text-base text-destructive" role="alert">Flights could not be loaded. Please try again.</p>}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs value={String(days)} onValueChange={(value) => setFilter("days", value)}>
           <TabsList aria-label="Flying period" className="grid h-auto w-full grid-cols-4 p-1 sm:w-auto sm:inline-flex">
             {FLIGHT_PERIODS.map((period) => <TabsTrigger key={period} value={String(period)} className="min-h-[44px] px-2 text-base shadow-none sm:px-4 data-[state=active]:shadow-none">{period} days</TabsTrigger>)}
           </TabsList>
         </Tabs>
-        <div className="flex min-h-[44px] items-center gap-3">
+        <div className="flex min-h-[44px] shrink-0 items-center gap-3">
           <Switch id="flyboard-my-flights" checked={myFlightsOnly} onCheckedChange={setMyFlightsOnly} />
           <Label htmlFor="flyboard-my-flights" className="flex min-h-[44px] cursor-pointer items-center text-base">My flights only</Label>
+        </div>
         </div>
         <FlyboardMap airports={mapAirports} routes={displayedRoutes} selectedAirport={selectedAirport} onAirportSelect={chooseAirport} />
         <div className="flex flex-wrap items-center justify-between gap-2 text-base text-muted-foreground">
