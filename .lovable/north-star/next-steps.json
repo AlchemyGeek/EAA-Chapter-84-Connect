@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "run_id": "01a2c2f4-9b17-7a5c-98df-452cf02a0c7a",
+  "refreshed_at": "2026-12-29T18:00:27.656455007Z",
+  "nudged_at": "2026-12-29T17:45:24.44Z",
+  "title": "Next steps to keep members active year after year",
+  "period": "December 22 to December 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 16
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "fix-hero-photo-reselect",
+      "lane": "polish",
+      "title": "Make re-picking a hero photo bring the banner back",
+      "status": "open",
+      "problem": "Members who removed their banner can't get the same photo back",
+      "cause": "After removing the banner, tapping \"Set as hero\" on the photo that was hero before says \"Hero picture updated\", but the profile still shows no banner.",
+      "kind": "change",
+      "source": "project-monitoring",
+      "cta": "Fix the hero photo button",
+      "change": "Make \"Set as hero\" always restore the banner, so members see the photo they picked at the top.",
+      "message": "Fix the member photo gallery: after a member removes their hero banner, tapping \"Set as hero\" on the photo that was hero before says \"Hero picture updated\" but no banner comes back. Make it restore the banner every time. This is step fix-hero-photo-reselect in .lovable/north-star/next-steps.json.",
+      "finding_id": "6acdc958-7ee0-5f3c-91ee-39fe9af97718",
+      "context": "Lovable's code review found this bug (medium). In src/components/member/MemberImageGallery.tsx, Set as hero only sets is_hero on the photo; the database trigger in drizzle/migrations/0049_member_hero_picture_opt_out.sql clears the 'banner removed' flag only when is_hero changes from false to true. When the photo is still marked hero, nothing changes and the banner stays hidden. Clear the removed flag whenever a member sets a hero photo, then resolve the finding as fixed."
+    },
+    {
+      "id": "square-dues-to-record",
+      "lane": "polish",
+      "title": "Show officers new dues paid through Square",
+      "status": "open",
+      "problem": "Dues paid through the renewal link wait until an officer spots them",
+      "cause": "The likely cause is that \"Renew Membership\" sends members to an outside payment page the app never sees, so officers must find each payment and type it in by hand.",
+      "kind": "feature",
+      "source": "connector-picks",
+      "connector": "square",
+      "target": {
+        "metric": "Members whose dues are recorded as paid each month",
+        "window_days": 30
+      },
+      "cta": "Connect Square",
+      "change": "Connect Square and list new dues payments on the dues page, so officers record each one in a tap.",
+      "message": "Connect Square so members can pay chapter dues through the app. Start by listing the new dues payments Square receives on the Membership Due Payment page, matched to members where possible, so officers can record each one without typing it in. Renewal season is open now. Ask me first whether our renewal links use Square. This is step square-dues-to-record in .lovable/north-star/next-steps.json.",
+      "context": "The north star counts members whose dues are recorded as paid each month. Renewal reminders run from December 1 through the March grace period, and the Member Home cards link to a payment URL set in Website Configuration chapter fees (examples there name Square and PayPal). Recording a payment on DuesPayment.tsx updates the member's expiration and standing, so an officer still confirms each one; keep that, and keep the EAA roster authoritative. Confirm with the user which payment service the links use before connecting. The dues-payment count was not read from the database in this run."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan",
+      "status": "open",
+      "problem": "Members' details have never had a deep security check",
+      "cause": "Members sign in and keep contact details, photos and posts here, and no deep scan has checked that each member sees only what they should.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security scan",
+      "change": "Run a deep scan of sign-in and member pages, so members' details stay with the right people.",
+      "message": "Run a deep security scan of my app: members sign in and it keeps their details, and no deep scan has run yet. This is step run-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Project facts: last deep security scan: never. The app signs members in with a one-time code and keeps member profiles, photos, posts and dues records, with Admin, Officer and Member roles."
+    },
+    {
+      "id": "share-join-page-locally",
+      "lane": "reach",
+      "title": "Ask a local flight school to share the join page",
+      "status": "open",
+      "problem": "Few aviation enthusiasts outside the chapter find the join page",
+      "cause": "This week 2 of 16 visits came from the EAA chapter site and the rest were direct, so new pilots rarely hear about the application.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Plan a flight school ask",
+      "change": "Ask one flight school or airport near the chapter to post the join page for students and renters.",
+      "message": "Help me bring new aviation enthusiasts to our new member application: plan an ask to one local flight school or airport to share the join page. This week 2 of 16 visits came from the EAA chapter site and the rest were direct. This is step share-join-page-locally in .lovable/north-star/next-steps.json.",
+      "context": "The public join page collects the application and then shows pro-rated dues. No marketing plan exists yet. Use the marketing skill to pick and draft the ask."
+    },
+    {
+      "id": "connect-custom-domain",
+      "lane": "reach",
+      "title": "Give the app the chapter's own web address",
+      "status": "open",
+      "problem": "Members reach the app only at a lovable.app address",
+      "cause": "The app has no address of its own, so it looks less like the chapter's official site when members share it.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Connect a domain",
+      "change": "Connect an address under the chapter's domain, so members trust the app as the chapter's own.",
+      "message": "Connect a custom domain to my app, under the chapter's own domain. Ask me which address to use. This is step connect-custom-domain in .lovable/north-star/next-steps.json.",
+      "context": "The plan includes custom domains and none is connected. The chapter already sends email from its own domain, so a subdomain of it is likely the user's choice; ask them."
+    }
+  ]
+}
