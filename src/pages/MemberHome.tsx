@@ -810,9 +810,12 @@ export default function MemberHome() {
               </div>
               <div className="space-y-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Insights</p>
-                <AdminLink to="/flyboard" icon={Plane} label="Flyboard" badge="Officer preview" />
                 <AdminLink to="/membership-stats" icon={BarChart3} label="Membership Statistics" />
                 <AdminLink to="/member-engagement" icon={Activity} label="Member Engagement" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground px-1">Labs</p>
+                <AdminLink to="/flyboard" icon={Plane} label="Flyboard" badge="Officer preview" />
               </div>
               <Collapsible defaultOpen={false} className="space-y-1">
                 <CollapsibleTrigger asChild>
