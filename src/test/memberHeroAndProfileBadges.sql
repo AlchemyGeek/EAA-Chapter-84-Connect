@@ -45,9 +45,14 @@ BEGIN
   SELECT count(*) INTO n FROM public.member_images WHERE key_id=me AND is_hero;
   IF n<>1 OR NOT (SELECT is_hero FROM public.member_images WHERE id=a) THEN RAISE EXCEPTION 'FAIL restoring hero must keep one chosen photo'; END IF;
 
+  -- Re-selecting the photo already marked as hero must restore a removed banner too.
+  UPDATE public.member_chapter_data SET hero_image_removed=true WHERE key_id=me;
+  UPDATE public.member_images SET is_hero=true WHERE id=a;
+  IF (SELECT hero_image_removed FROM public.member_chapter_data WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL re-selecting the current hero did not restore it'; END IF;
+
   -- Signed-out callers get nothing.
   PERFORM set_config('request.jwt.claims','{}',true);
   IF jsonb_array_length(public.flyboard_profile_badges(me))<>0 THEN RAISE EXCEPTION 'FAIL outsider saw badges'; END IF;
   IF has_function_privilege('anon','public.flyboard_profile_badges(integer)','EXECUTE') THEN RAISE EXCEPTION 'FAIL anonymous grant'; END IF;
-  RAISE EXCEPTION 'ALL CHECKS PASSED: single hero picture, explicit removal and restore, officer/self badge access, hidden members and outsiders; fixtures rolled back';
+  RAISE EXCEPTION 'ALL CHECKS PASSED: single hero picture, explicit removal, restore and same-photo reselection, officer/self badge access, hidden members and outsiders; fixtures rolled back';
 END $$;
