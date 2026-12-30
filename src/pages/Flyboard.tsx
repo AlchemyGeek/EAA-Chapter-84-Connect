@@ -247,7 +247,7 @@ export default function Flyboard() {
           <p className="text-base text-muted-foreground">Manage your aircraft, find and claim rental flights, or update flight data.</p>
           {member && <AircraftSettings keyId={member.key_id} />}
           {member && <FlightClaims keyId={member.key_id} />}
-          <ProviderStatus />
+          <ProviderStatus lastUpdate={lastUpdate} />
         </TabsContent>
       </Tabs>
     </div>

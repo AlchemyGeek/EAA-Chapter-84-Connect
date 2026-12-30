@@ -10,7 +10,12 @@ type ProviderReadiness = {
   error?: string;
 };
 
-export function ProviderStatus() {
+type FlyboardLastUpdate = {
+  provider: string;
+  completed_at: string | null;
+};
+
+export function ProviderStatus({ lastUpdate }: { lastUpdate?: FlyboardLastUpdate | null }) {
   const queryClient = useQueryClient();
   const { data, error, isFetching, refetch } = useQuery<ProviderReadiness>({
     queryKey: ["flyboard-provider-readiness"],
@@ -22,6 +27,10 @@ export function ProviderStatus() {
       return result as ProviderReadiness;
     },
   });
+
+  const formattedLastUpdate = lastUpdate?.completed_at
+    ? new Date(lastUpdate.completed_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    : null;
 
   const collect = useMutation({
     mutationFn: async () => {
@@ -56,6 +65,17 @@ export function ProviderStatus() {
         </Button>
         </div>
       }>
+      <p className="text-base text-muted-foreground" aria-live="polite">
+        <span className="font-semibold text-foreground">Last data update:</span>{" "}
+        {formattedLastUpdate && lastUpdate?.completed_at ? (
+          <time dateTime={lastUpdate.completed_at}>{formattedLastUpdate}</time>
+        ) : lastUpdate === undefined ? (
+          "Loading last data update…"
+        ) : (
+          "No completed flight data update yet."
+        )}
+        {lastUpdate?.provider === "example" ? " · Example data" : ""}
+      </p>
       <h3 className="text-base font-semibold">Flight sources</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex gap-3">
