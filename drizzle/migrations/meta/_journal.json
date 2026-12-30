@@ -358,6 +358,20 @@
       "when": 1798594625068,
       "tag": "0050_member_hero_reselection_restores_banner",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798643286159,
+      "tag": "0051_member_profile_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798643441840,
+      "tag": "0052_profile_reminders_explicit_grants",
+      "breakpoints": true
     }
   ]
 }

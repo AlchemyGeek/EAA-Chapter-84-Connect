@@ -81,7 +81,7 @@ export default function MemberProfile() {
     },
   });
 
-  const contactVisible = chapterData?.contact_visible_in_directory ?? false;
+  const contactVisible = chapterData?.contact_visible_in_directory ?? true;
   const aviationVisible = chapterData?.aviation_visible_in_directory ?? true;
   const volunteeringVisible = (chapterData as any)?.volunteering_visible_in_directory ?? true;
 
@@ -251,19 +251,19 @@ export default function MemberProfile() {
                     </a>
                   </InfoRow>
                 )}
-                {member.cell_phone && (
+                {contactVisible && member.cell_phone && (
                   <InfoRow icon={Phone} label="Cell">
                     <a href={`tel:${member.cell_phone}`} className="text-secondary hover:underline">
                       {member.cell_phone}
                     </a>
                   </InfoRow>
                 )}
-                {member.home_phone && (
+                {contactVisible && member.home_phone && (
                   <InfoRow icon={Phone} label="Home">
                     {member.home_phone}
                   </InfoRow>
                 )}
-                {address && (
+                {contactVisible && address && (
                   <InfoRow icon={MapPin} label="Location">
                     {address}
                   </InfoRow>

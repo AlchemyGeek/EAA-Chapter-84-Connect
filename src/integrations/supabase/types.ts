@@ -1771,6 +1771,33 @@ export type Database = {
         }
         Relationships: []
       }
+      member_profile_reminders: {
+        Row: {
+          disabled: boolean
+          key_id: number
+          last_reminded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          disabled?: boolean
+          key_id: number
+          last_reminded_at?: string | null
+        }
+        Update: {
+          disabled?: boolean
+          key_id?: number
+          last_reminded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_profile_reminders_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: true
+            referencedRelation: "roster_members"
+            referencedColumns: ["key_id"]
+          },
+        ]
+      }
       new_member_applications: {
         Row: {
           address: string
@@ -2569,6 +2596,7 @@ export type Database = {
         Returns: boolean
       }
       check_email_in_roster: { Args: { _email: string }; Returns: boolean }
+      claim_profile_reminder: { Args: { _key_id: number }; Returns: boolean }
       delete_incomplete_application: {
         Args: { _application_id: string }
         Returns: undefined

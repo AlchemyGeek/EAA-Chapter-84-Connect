@@ -52,3 +52,5 @@
 - [x] Profile revamp: hero picture banner (chosen, else first photo), other photos only, Set as hero in Member Photos, earned Flyboard badges at the end for officers and self; rule tests, rollback-only database checks and desktop/phone checks passed.
 - [x] Let members explicitly remove the hero banner without deleting photos, persist that choice, and restore through Restore or Set as hero; six rule tests, rollback-only database checks and simulated-save desktop/phone checks passed.
 - [x] Add directory aircraft filters for owners, builders and active projects; any selected aircraft choice may match, privacy is respected, and six rule tests plus signed-in desktop/phone checks passed.
+
+- [x] Add guided profile completion under the membership box, email-sufficient contact, private 30-day reminders and permanent opt-out; visible defaults, opt-outs, eight rule tests, rollback-only access checks and desktop/phone checks passed.

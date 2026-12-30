@@ -34,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MemberImageGallery } from "@/components/member/MemberImageGallery";
+import { ProfileCompletionCard } from "@/components/member/ProfileCompletionCard";
 import { AircraftSettings } from "@/components/flyboard/AircraftSettings";
 import { useUnseenBriefingCount } from "@/lib/briefingRoom/api";
 
@@ -279,12 +280,15 @@ export default function MemberHome() {
       } else {
         const { error } = await supabase
           .from("member_chapter_data")
-          .insert({ key_id: activeKeyId!, [field]: visible } as any);
+          .insert({ key_id: activeKeyId!, application_status: null, pending_roster_update: null, [field]: visible } as any);
         if (error) throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["member-chapter-data", activeKeyId] });
+      queryClient.invalidateQueries({ queryKey: ["directory-chapter-data"] });
+      queryClient.invalidateQueries({ queryKey: ["members-chapter-visibility"] });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
     },
   });
 
@@ -462,6 +466,8 @@ export default function MemberHome() {
     }
     queryClient.invalidateQueries({ queryKey: ["my-member"] });
     queryClient.invalidateQueries({ queryKey: ["impersonate-member"] });
+    queryClient.invalidateQueries({ queryKey: ["directory-member"] });
+    queryClient.invalidateQueries({ queryKey: ["members"] });
   };
 
   return (
@@ -562,6 +568,19 @@ export default function MemberHome() {
         )}
 
 
+
+        {member && chapterData !== undefined && !isImpersonating && !isRestricted && (
+          <ProfileCompletionCard
+            key={member.key_id}
+            member={member}
+            contactVisible={chapterData?.contact_visible_in_directory ?? true}
+            aviationVisible={chapterData?.aviation_visible_in_directory ?? true}
+            visibilityPending={toggleVisibility.isPending}
+            onVisibilityChange={(field, visible) => toggleVisibility.mutate({ field, visible })}
+            onSave={handleSave}
+          />
+        )}
+        {toggleVisibility.isError && <p role="alert" className="text-destructive text-base">Couldn't save your visibility choice. Please try again.</p>}
 
         {/* Prospect (application pending) CTA */}
         {member && isProspect && (
@@ -670,7 +689,7 @@ export default function MemberHome() {
               data={member}
               onSave={handleSave}
               disabled={false}
-              directoryVisible={chapterData?.contact_visible_in_directory ?? false}
+              directoryVisible={chapterData?.contact_visible_in_directory ?? true}
               onDirectoryVisibleChange={(checked) =>
                 toggleVisibility.mutate({ field: "contact_visible_in_directory", visible: checked })
               }
@@ -685,7 +704,7 @@ export default function MemberHome() {
               data={member}
               onSave={handleSave}
               disabled={false}
-              directoryVisible={chapterData?.aviation_visible_in_directory ?? false}
+              directoryVisible={chapterData?.aviation_visible_in_directory ?? true}
               onDirectoryVisibleChange={(checked) =>
                 toggleVisibility.mutate({ field: "aviation_visible_in_directory", visible: checked })
               }
@@ -702,7 +721,7 @@ export default function MemberHome() {
               data={member}
               onSave={handleSave}
               disabled={false}
-              directoryVisible={chapterData?.volunteering_visible_in_directory ?? false}
+              directoryVisible={chapterData?.volunteering_visible_in_directory ?? true}
               onDirectoryVisibleChange={(checked) =>
                 toggleVisibility.mutate({ field: "volunteering_visible_in_directory", visible: checked })
               }
