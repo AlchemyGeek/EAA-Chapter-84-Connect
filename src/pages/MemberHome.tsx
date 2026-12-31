@@ -569,7 +569,7 @@ export default function MemberHome() {
 
 
 
-        {member && chapterData !== undefined && !isRestricted && (!isImpersonating || isAdmin) && (
+        {member && chapterData !== undefined && !isImpersonating && !isRestricted && (
           <ProfileCompletionCard
             key={member.key_id}
             member={member}
@@ -578,7 +578,6 @@ export default function MemberHome() {
             visibilityPending={toggleVisibility.isPending}
             onVisibilityChange={(field, visible) => toggleVisibility.mutate({ field, visible })}
             onSave={handleSave}
-            preview={isImpersonating}
           />
         )}
         {toggleVisibility.isError && <p role="alert" className="text-destructive text-base">Couldn't save your visibility choice. Please try again.</p>}
