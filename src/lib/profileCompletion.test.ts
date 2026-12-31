@@ -17,6 +17,10 @@ describe("profile completion", () => {
       expect(missingProfileSections({ [key]: "Something" }).aviation).toBe(false);
     }
   });
+  it("accepts Renting alone as aviation information", () => {
+    expect(missingProfileSections({ renting: true }).aviation).toBe(false);
+    expect(missingProfileSections({ renting: false }).aviation).toBe(true);
+  });
   it("does not nudge someone who opted out of aviation visibility", () => {
     expect(missingProfileSections({}, false).aviation).toBe(false);
   });

@@ -428,6 +428,7 @@ export default function MemberHome() {
     { label: "Aircraft Owned", key: "aircraft_owned" },
     { label: "Aircraft Project", key: "aircraft_project" },
     { label: "Aircraft Built", key: "aircraft_built" },
+    { label: "Renting", key: "renting", type: "boolean" },
   ];
 
   const volunteerFieldDefs: EditableFieldDef[] = [
@@ -439,11 +440,24 @@ export default function MemberHome() {
 
 
   const handleSave = async (updates: Record<string, any>) => {
+    // Renting belongs to chapter data, never to the authoritative EAA roster.
+    const { renting, ...rosterUpdates } = updates;
+    if (typeof renting === "boolean") {
+      const { error } = await supabase.from("member_chapter_data").upsert({
+        key_id: member!.key_id, renting,
+        ...(chapterData ? {} : { application_status: null, pending_roster_update: null }),
+      }, { onConflict: "key_id" });
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["member-chapter-data"] });
+      queryClient.invalidateQueries({ queryKey: ["directory-chapter-data"] });
+      queryClient.invalidateQueries({ queryKey: ["chapter-backup"] });
+    }
+    if (!Object.keys(rosterUpdates).length) return;
     if (isAdmin) {
       // Admins use direct update (allowed by admin RLS policy)
       const { error } = await supabase
         .from("roster_members")
-        .update(updates as any)
+        .update(rosterUpdates as any)
         .eq("key_id", member!.key_id);
       if (error) throw error;
     } else {
@@ -456,7 +470,7 @@ export default function MemberHome() {
         'cell_phone_private', 'home_phone_private', 'address_private', 'email_private',
         'young_eagle_pilot', 'young_eagle_volunteer', 'eagle_pilot', 'eagle_flight_volunteer',
       ];
-      for (const [key, value] of Object.entries(updates)) {
+      for (const [key, value] of Object.entries(rosterUpdates)) {
         if (allowedFields.includes(key)) {
           rpcParams[`_${key}`] = value;
         }
@@ -572,7 +586,7 @@ export default function MemberHome() {
         {member && chapterData !== undefined && !isImpersonating && !isRestricted && (
           <ProfileCompletionCard
             key={member.key_id}
-            member={member}
+            member={{ ...member, renting: chapterData?.renting ?? false }}
             contactVisible={chapterData?.contact_visible_in_directory ?? true}
             aviationVisible={chapterData?.aviation_visible_in_directory ?? true}
             visibilityPending={toggleVisibility.isPending}
@@ -701,9 +715,9 @@ export default function MemberHome() {
               defaultOpen={window.location.hash === "#flyboard-aircraft-settings"}
               icon={Plane}
               fields={aviationFieldDefs}
-              data={member}
+              data={{ ...member, renting: chapterData?.renting ?? false }}
               onSave={handleSave}
-              disabled={false}
+              disabled={chapterData === undefined}
               directoryVisible={chapterData?.aviation_visible_in_directory ?? true}
               onDirectoryVisibleChange={(checked) =>
                 toggleVisibility.mutate({ field: "aviation_visible_in_directory", visible: checked })

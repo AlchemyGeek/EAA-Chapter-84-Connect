@@ -1,0 +1,2 @@
+ALTER TABLE public.member_chapter_data ADD COLUMN renting boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.member_chapter_data.renting IS 'Chapter-only aviation preference; preserved by EAA roster imports and included in chapter backups.';

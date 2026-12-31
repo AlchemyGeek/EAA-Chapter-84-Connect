@@ -372,6 +372,13 @@
       "when": 1798643441840,
       "tag": "0052_profile_reminders_explicit_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798749306092,
+      "tag": "0053_member_chapter_renting",
+      "breakpoints": true
     }
   ]
 }

@@ -33,7 +33,7 @@ export default function MemberDetail() {
     queryFn: async () => {
       const { data } = await supabase
         .from("member_chapter_data")
-        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory")
+        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory, renting")
         .eq("key_id", Number(keyId))
         .maybeSingle();
       return data;
@@ -69,6 +69,7 @@ export default function MemberDetail() {
         { label: "Aircraft Owned", value: member.aircraft_owned },
         { label: "Aircraft Project", value: member.aircraft_project },
         { label: "Aircraft Built", value: member.aircraft_built },
+        { label: "Renting", value: chapterData?.renting ?? false },
       ]
     : [];
 

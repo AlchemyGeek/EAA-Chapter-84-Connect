@@ -204,7 +204,7 @@ export default function Import() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Upload EAA Roster Export</CardTitle>
-          <CardDescription>Select the .xls file exported from the EAA roster tool. The file will be parsed and a diff preview will be shown for your approval before any changes are applied.</CardDescription>
+          <CardDescription>Select the .xls file exported from the EAA roster tool. The file will be parsed and a diff preview will be shown for your approval before any changes are applied. Renting is chapter information and is preserved for retained or reconciled members; it is not read from the EAA file.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div

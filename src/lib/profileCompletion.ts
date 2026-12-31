@@ -1,4 +1,5 @@
 export interface ProfileInformation {
+  renting?: boolean;
   email?: string | null;
   cell_phone?: string | null;
   home_phone?: string | null;
@@ -12,7 +13,7 @@ export function missingProfileSections(member: ProfileInformation, aviationVisib
   const filled = (value?: string | null) => !!value?.trim();
   return {
     contact: ![member.email, member.cell_phone, member.home_phone].some(filled),
-    aviation: aviationVisible && ![member.ratings, member.aircraft_owned, member.aircraft_built, member.aircraft_project].some(filled),
+    aviation: aviationVisible && !member.renting && ![member.ratings, member.aircraft_owned, member.aircraft_built, member.aircraft_project].some(filled),
   };
 }
 

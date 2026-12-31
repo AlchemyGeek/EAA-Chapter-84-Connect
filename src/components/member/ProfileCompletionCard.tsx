@@ -16,7 +16,7 @@ interface Props {
   aviationVisible: boolean;
   visibilityPending: boolean;
   onVisibilityChange: (field: "contact_visible_in_directory" | "aviation_visible_in_directory", visible: boolean) => void;
-  onSave: (updates: Record<string, string>) => Promise<void>;
+  onSave: (updates: Record<string, string | boolean>) => Promise<void>;
 }
 
 export function ProfileCompletionCard({ member, contactVisible, aviationVisible, visibilityPending, onVisibilityChange, onSave }: Props) {
@@ -26,6 +26,7 @@ export function ProfileCompletionCard({ member, contactVisible, aviationVisible,
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"contact" | "aviation">("aviation");
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [renting, setRenting] = useState(false);
   const [notice, setNotice] = useState("");
   const attempted = useRef(false);
   const key = ["profile-reminder", member.key_id];
@@ -65,7 +66,8 @@ export function ProfileCompletionCard({ member, contactVisible, aviationVisible,
   });
   const save = useMutation({
     mutationFn: async () => {
-      const updates = Object.fromEntries(Object.entries(draft).filter(([field, value]) => value.trim() && !member[field as keyof ProfileInformation]?.toString().trim()).map(([field, value]) => [field, value.trim()]));
+      const updates: Record<string, string | boolean> = Object.fromEntries(Object.entries(draft).filter(([field, value]) => value.trim() && !member[field as keyof ProfileInformation]?.toString().trim()).map(([field, value]) => [field, value.trim()]));
+      if (step === "aviation" && renting !== !!member.renting) updates.renting = renting;
       if (step === "contact" && ![updates.email, updates.cell_phone, updates.home_phone].some(Boolean)) throw new Error("Add an email or a phone number, or choose Skip for now.");
       if (Object.keys(updates).length) await onSave(updates);
     },
@@ -75,7 +77,7 @@ export function ProfileCompletionCard({ member, contactVisible, aviationVisible,
     },
   });
   function finish(message: string) { setOpen(false); setVisible(false); setNotice(message); }
-  function start() { setStep(missing.contact ? "contact" : "aviation"); setDraft({}); save.reset(); setOpen(true); }
+  function start() { setStep(missing.contact ? "contact" : "aviation"); setDraft({}); setRenting(!!member.renting); save.reset(); setOpen(true); }
   function skip() {
     if (step === "contact" && missing.aviation) { setStep("aviation"); setDraft({}); save.reset(); }
     else finish("All good—your details can be edited below whenever you're ready.");
@@ -99,11 +101,12 @@ export function ProfileCompletionCard({ member, contactVisible, aviationVisible,
         <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg max-h-[85dvh] overflow-y-auto shadow-none [&>button]:min-h-11 [&>button]:min-w-11">
           <DialogHeader>
             <DialogTitle>{step === "contact" ? "How can chapter friends reach you?" : "A little about your aviation life"}</DialogTitle>
-            <DialogDescription className="text-base">{step === "contact" ? "Email alone is enough. Phone numbers are optional. Only blank details are shown." : "A rating, an aircraft, a build, or a project helps members find shared interests. Everything here is optional."}</DialogDescription>
+            <DialogDescription className="text-base">{step === "contact" ? "Email alone is enough. Phone numbers are optional. Only blank details are shown." : "A rating, renting, an aircraft, a build, or a project helps members find shared interests. Everything here is optional."}</DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
             {step === "aviation" && !member.ratings?.trim() && <div><Label className="text-base">Ratings (optional)</Label><QualificationsPicker value={draft.ratings ?? ""} onChange={(value) => setDraft({ ...draft, ratings: value })} disabled={save.isPending} /></div>}
             {(step === "contact" ? contactFields : aircraftFields).filter(([, field]) => !member[field as keyof ProfileInformation]?.toString().trim()).map(([label, field]) => <div key={field}><Label htmlFor={`complete-${field}`} className="text-base">{label}</Label><Input id={`complete-${field}`} className="mt-1 min-h-11 text-base" type={field === "email" ? "email" : field.includes("phone") ? "tel" : "text"} value={draft[field] ?? ""} onChange={(event) => setDraft({ ...draft, [field]: event.target.value })} disabled={save.isPending} /></div>)}
+            {step === "aviation" && <label className="flex items-center gap-3 min-h-11 text-base"><Checkbox checked={renting} disabled={save.isPending} onCheckedChange={(checked) => setRenting(checked === true)} />Renting</label>}
             <label className="flex items-center gap-3 min-h-11 text-base"><Checkbox checked={step === "contact" ? contactVisible : aviationVisible} disabled={visibilityPending || save.isPending} onCheckedChange={(checked) => onVisibilityChange(step === "contact" ? "contact_visible_in_directory" : "aviation_visible_in_directory", !!checked)} />{step === "contact" ? "Show my contact information in the directory" : "Show my aviation information in the directory"}</label>
             <p className="text-base text-muted-foreground">Visible by default; uncheck to opt out. {step === "contact" ? "Individual phone and address privacy choices are respected. Your profile email remains visible to members." : "You don't need to own an aircraft."}</p>
             {save.isError && <p role="alert" className="text-destructive text-base">{save.error instanceof Error ? save.error.message : "Couldn't save your details. Please try again."}</p>}

@@ -205,9 +205,9 @@ export default function Export() {
         <CardHeader>
           <CardTitle className="text-base">Chapter Data Backup</CardTitle>
           <CardDescription>
-            Download chapter-side data that is not part of the EAA roster: directory visibility, internal/volunteer notes,
-            application status, payment notes, and Hangar Talk subscriptions and profile tags. Keep this as a safety net —
-            roster reimports can wipe these tables.
+            Download chapter-side data that is not part of the EAA roster: Renting, directory visibility, internal/volunteer notes,
+            application status, payment notes, and Hangar Talk subscriptions and profile tags. Renting is included in ChapterData, not in the EAA roster export.
+            Ordinary roster imports preserve it; deleting a member also removes their chapter data.
             {chapterBackup && (
               <span className="block mt-1 text-xs">
                 {chapterBackup.chapterData.length} chapter records ·{" "}

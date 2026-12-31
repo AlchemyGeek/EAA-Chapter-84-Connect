@@ -1666,6 +1666,7 @@ export type Database = {
           internal_notes: string | null
           key_id: number
           pending_roster_update: boolean | null
+          renting: boolean
           updated_at: string
           volunteer_notes: string | null
           volunteering_visible_in_directory: boolean
@@ -1684,6 +1685,7 @@ export type Database = {
           internal_notes?: string | null
           key_id: number
           pending_roster_update?: boolean | null
+          renting?: boolean
           updated_at?: string
           volunteer_notes?: string | null
           volunteering_visible_in_directory?: boolean
@@ -1701,6 +1703,7 @@ export type Database = {
           internal_notes?: string | null
           key_id?: number
           pending_roster_update?: boolean | null
+          renting?: boolean
           updated_at?: string
           volunteer_notes?: string | null
           volunteering_visible_in_directory?: boolean

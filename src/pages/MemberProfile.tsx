@@ -21,6 +21,7 @@ import {
   Award,
   Camera,
   Globe,
+  Check,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTrackEngagement } from "@/hooks/useTrackEngagement";
@@ -50,7 +51,7 @@ export default function MemberProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("member_chapter_data")
-        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory, hero_image_removed")
+        .select("contact_visible_in_directory, aviation_visible_in_directory, volunteering_visible_in_directory, hero_image_removed, renting")
         .eq("key_id", Number(keyId))
         .maybeSingle();
       if (error) throw error;
@@ -128,7 +129,7 @@ export default function MemberProfile() {
 
   const hasSharedContactInfo = !!(member.cell_phone || member.home_phone || address);
   const hasContactCard = !!(member.email || (contactVisible && hasSharedContactInfo));
-  const hasAviationInfo = member.ratings || member.aircraft_owned || member.aircraft_project || member.aircraft_built;
+  const hasAviationInfo = chapterData?.renting || member.ratings || member.aircraft_owned || member.aircraft_project || member.aircraft_built;
   const heroImageRemoved = chapterData?.hero_image_removed ?? false;
   const hero = pickHeroPhoto(images, heroImageRemoved);
   const heroUrl = hero?.signedUrl || "";
@@ -289,6 +290,7 @@ export default function MemberProfile() {
                     <RatingChips value={member.ratings} />
                   </InfoRow>
                 )}
+                {chapterData?.renting && <div className="flex items-center gap-2 text-base font-medium"><Check className="h-4 w-4 text-secondary" aria-hidden="true" />Renting</div>}
                 {member.aircraft_owned && (
                   <InfoRow icon={Plane} label="Owned">
                     {member.aircraft_owned}
