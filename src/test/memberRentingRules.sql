@@ -12,10 +12,15 @@ BEGIN
   SET LOCAL ROLE authenticated;
   INSERT INTO public.member_chapter_data(key_id,renting,application_status,pending_roster_update) VALUES(me,true,NULL,NULL);
   IF NOT (SELECT renting FROM public.member_chapter_data WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL owner insert'; END IF;
-  INSERT INTO public.member_chapter_data(key_id,renting,application_status,pending_roster_update) VALUES(me,false,NULL,NULL)
-    ON CONFLICT(key_id) DO UPDATE SET renting=excluded.renting;
+  UPDATE public.member_chapter_data SET renting=false WHERE key_id=me;
   IF (SELECT renting FROM public.member_chapter_data WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL owner uncheck'; END IF;
+  UPDATE public.member_chapter_data SET contact_visible_in_directory=false WHERE key_id=me;
   UPDATE public.member_chapter_data SET renting=true WHERE key_id=me;
+  IF NOT (SELECT renting FROM public.member_chapter_data WHERE key_id=me)
+    OR (SELECT application_status FROM public.member_chapter_data WHERE key_id=me) IS NOT NULL
+    OR (SELECT pending_roster_update FROM public.member_chapter_data WHERE key_id=me) IS NOT NULL
+    OR (SELECT contact_visible_in_directory FROM public.member_chapter_data WHERE key_id=me)
+  THEN RAISE EXCEPTION 'FAIL existing chapter settings changed during Renting update'; END IF;
   UPDATE public.member_chapter_data SET renting=true WHERE key_id=other;
   GET DIAGNOSTICS affected=ROW_COUNT;
   IF affected<>0 THEN RAISE EXCEPTION 'FAIL other member edit allowed'; END IF;
@@ -26,5 +31,5 @@ BEGIN
   PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
   PERFORM public.move_member_chapter_records(me,renumbered);
   IF NOT (SELECT renting FROM public.member_chapter_data WHERE key_id=renumbered) OR EXISTS(SELECT 1 FROM public.roster_members WHERE key_id=me) THEN RAISE EXCEPTION 'FAIL reconciliation lost Renting'; END IF;
-  RAISE EXCEPTION 'ALL CHECKS PASSED: Renting default, owner save/uncheck, other-member isolation, roster preservation and reconciliation; fixtures rolled back';
+  RAISE EXCEPTION 'ALL CHECKS PASSED: Renting default, owner insert/update/uncheck, protected settings preservation, other-member isolation, roster preservation and reconciliation; fixtures rolled back';
 END $$;

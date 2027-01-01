@@ -443,10 +443,16 @@ export default function MemberHome() {
     // Renting belongs to chapter data, never to the authoritative EAA roster.
     const { renting, ...rosterUpdates } = updates;
     if (typeof renting === "boolean") {
-      const { error } = await supabase.from("member_chapter_data").upsert({
-        key_id: member!.key_id, renting,
-        ...(chapterData ? {} : { application_status: null, pending_roster_update: null }),
-      }, { onConflict: "key_id" });
+      // An existing row must be updated directly: an upsert's proposed INSERT
+      // would apply protected column defaults before the conflict is resolved.
+      const { error } = chapterData
+        ? await supabase
+          .from("member_chapter_data")
+          .update({ renting })
+          .eq("key_id", member!.key_id)
+        : await supabase
+          .from("member_chapter_data")
+          .insert({ key_id: member!.key_id, renting, application_status: null, pending_roster_update: null });
       if (error) throw error;
       queryClient.invalidateQueries({ queryKey: ["member-chapter-data"] });
       queryClient.invalidateQueries({ queryKey: ["directory-chapter-data"] });
